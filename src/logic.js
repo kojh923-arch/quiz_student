@@ -115,7 +115,7 @@ var roll=null;if(c.roll){var p=rollP(st,c);roll={ok:Math.random()<p,p:p}}
 var bad=roll&&!roll.ok,dd=bad?c.fd:c.d,r=bad?c.fr:c.r;
 if(!bad&&c.f)for(var k2 in c.f)st.f[k2]=c.f[k2];
 st.res={title:ev.title,r:r,ch:merge(applyD(st,dd)),roll:roll};st.resKind='ev';st.phase='result'}
-function rollP(st,c){return clamp(c.roll.base+st.s[c.roll.k]/150,0.15,0.9)}
+function rollP(st,c){var b=st.evt&&st.f['mgs_'+st.evt.id]>0?st.f['mgs_'+st.evt.id]*0.05:0;return clamp(c.roll.base+st.s[c.roll.k]/150+b,0.15,0.95)}
 function nextAfterResult(st){
 var kind=st.resKind;st.res=null;st.qctx=null;st.quiz=null;st.qres=null;
 if(kind==='ev'){st.evt=null;st.resKind='';begin(st);return}

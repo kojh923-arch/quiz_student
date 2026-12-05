@@ -161,6 +161,7 @@ for(i=0;i<PERLV;i++)dots+='<u'+(i<st.qn?' class="on"':'')+'></u>';
 var h='<p class="tag" style="background:var(--rose)">'+['🎒 초등','📓 중등','🎓 고등'][st.lv]+' · '+(st.qn+1)+' / '+PERLV+'번째 문제</p><div class="dots" style="margin:6px 0 8px">'+dots+'</div><p>어느 영역 문제에 도전할까요? <small style="color:var(--mute)">('+GR[st.gr]+' 문제)</small></p>';
 h+='<div class="acts">'+['kor','mat','eng','sci'].map(function(k){return actBtn(k,'1문제',{rec:k===w})}).join('')+'</div>';
 h+='<p class="sub" style="font-size:13px">맞히면 쑥쑥 오르고, 틀려도 조금은 올라요. 이야기 속 선택은 엔딩을 바꿔요.</p>';
+h+=mgBreakBtn();
 return h}
 function panelLvup(){
 var acc=st.qTot?Math.round(st.qOk/st.qTot*100):0,L=LVN[st.lv-1],N=LVN[st.lv],own=Object.keys(R.own).filter(function(i){return CI[i]}).length;
@@ -171,8 +172,10 @@ return h}
 function goLv(){sfx('tap');begin(st);render()}
 function setGr(i){sel.gr=i;sfx('tap');render()}
 function panelEvent(){
-var ev=st.evt,tag=ev.final?'🌙 수능 전날':(ev.rand?'⚡ 돌발 이벤트':'🎬 이벤트')+' · '+LVN[st.lv]+' '+st.qn+'/12';
-var h='<p class="tag ev">'+tag+'</p><h2>'+esc(ev.title)+'</h2>'+paras(ev.text)+'<div class="choices">';
+var ev=st.evt,mgk=miniOf(ev);
+if(mgk&&mgLog(ev.id)===undefined)return panelMini(ev,mgk);
+var tag=ev.final?'🌙 수능 전날':(ev.rand?'⚡ 돌발 이벤트':'🎬 이벤트')+' · '+LVN[st.lv]+' '+st.qn+'/12';
+var h='<p class="tag ev">'+tag+'</p><h2>'+esc(ev.title)+'</h2>'+paras(ev.text)+(mgk&&mgLog(ev.id)>0?'<p class="sub" style="font-size:13px">🎮 '+MGD[mgk].name+' '+'⭐'.repeat(mgLog(ev.id))+' — 도전 성공 확률 보너스!</p>':'')+'<div class="choices">';
 ev.choices.forEach(function(c,i){
 var sub='';if(c.roll)sub='<small class="odds">🎲 도전 · 성공 확률 약 '+Math.round(rollP(st,c)*100)+'%</small>';
 else if(c.q)sub='<small class="odds">📝 보너스 문제 '+(c.q.n||2)+'개</small>';
