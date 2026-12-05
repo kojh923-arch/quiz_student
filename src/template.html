@@ -383,9 +383,26 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 .illustrated-tag{display:inline-flex;align-items:center;gap:7px}
 .illustrated-tag img{width:25px;height:25px}
 .codex-thumb{display:block;aspect-ratio:2.2;object-fit:cover;width:100%;border-radius:8px;margin-bottom:6px}
+
+/* 시작 화면 */
+#start{display:none;min-height:100vh;background:linear-gradient(180deg,#FFE6F1,#E4F2FF 60%,#FFF4D8);padding:0 0 30px}
+body.st-on #start{display:block}
+body.st-on .wrap{display:none}
+#start .st-hero{position:relative;max-width:520px;margin:0 auto;aspect-ratio:1.15;overflow:hidden;border-radius:0 0 22px 22px;box-shadow:0 8px 0 #7B5E9C33}
+#start .st-cover{display:block;width:100%;height:100%;object-fit:cover}
+#start .st-ttl{position:absolute;left:0;right:0;bottom:0;padding:46px 14px 14px;text-align:center;background:linear-gradient(180deg,transparent,rgba(60,35,80,.62));color:#fff}
+#start .st-ttl small{display:block;font-size:13px;opacity:.95}
+#start .st-ttl h1{margin:2px 0 0;font-family:var(--f-d);font-weight:400;font-size:clamp(30px,9vw,44px);line-height:1.1;text-shadow:0 3px 0 #7B5E9C}
+#start .st-ttl b{font-family:var(--f-d);font-weight:400;font-size:clamp(18px,5.5vw,24px);color:#FFE27A;text-shadow:0 2px 0 #7B5E9C}
+#start .st-body{max-width:520px;margin:14px auto 0;padding:14px 14px 18px;background:#fffd;border:3px solid var(--plum);border-radius:10px;box-shadow:0 5px 0 var(--plum)}
+#start .st-body .sub{margin:0 0 8px}
+.st-warn{color:#C0395E;font-weight:700;font-size:13px;margin:4px 0 0;min-height:0}
+.in.shake{animation:stshake .4s;border-color:#C0395E}
+@keyframes stshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 </style>
 </head>
 <body>
+<div id="start"></div>
 <div class="wrap">
 <div class="top"><div class="date"><span id="dIcon">🌸</span><span id="dGrade">초3</span><small id="dSeason">봄 · 3~5월</small></div><div class="sp"></div><button class="ib" id="bSnd" onclick="toggleSnd()" aria-label="소리 켜기/끄기">🔊</button><button class="ib" onclick="openHelp()" aria-label="도움말">?</button><button class="ib" onclick="openCodex(true)" aria-label="엔딩 도감">📖</button></div>
 <div class="tl" id="tl"></div>

@@ -168,8 +168,9 @@ return {x:x,y:clamp(y,wallTop+8,wallTop+27)};
 }
 var a=(y-42)/27,b=(x-50)/43.75;
 var edge=id==='starter_rug'?.25:(c&&c[2]>20?.14:.08);
-var u=clamp((a+b)/2,edge,1-edge),v=clamp((a-b)/2,edge,1-edge);
-if(snap){u=clamp(Math.round(u*12)/12,edge,1-edge);v=clamp(Math.round(v*12)/12,edge,1-edge)}
+var hi=id==='starter_rug'?1-edge:.985;
+var u=clamp((a+b)/2,edge,hi),v=clamp((a-b)/2,edge,hi);
+if(snap){u=clamp(Math.round(u*12)/12,edge,hi);v=clamp(Math.round(v*12)/12,edge,hi)}
 return {x:50+43.75*(u-v),y:42+27*(u+v)};
 }
 function stagePos(p){

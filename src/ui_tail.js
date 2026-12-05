@@ -118,9 +118,10 @@ $('predrow').style.display='none';$('predrow').title='현재 실력으로 수능
 var ne=$('note'),ntext=(!edit&&st.phase==='act'&&st.note?'💭 '+st.note+'. ':'');
 ne.style.display=ntext?'block':'none';ne.textContent=ntext;
 var P=$('panel'),changed=lastPhase!==st.phase;
+document.body.classList.toggle('st-on',t&&!edit);
 tab='study';
 if(edit)P.innerHTML=panelEdit();
-else if(t)P.innerHTML=panelTitle();
+else if(t){P.innerHTML='';var S=$('start'),keep=($('nmin')||{}).value;S.innerHTML=panelTitle();if(keep&&$('nmin'))$('nmin').value=keep}
 else if(st.phase==='act')P.innerHTML=panelAct();
 else if(st.phase==='event')P.innerHTML=panelEvent();
 else if(st.phase==='quiz')P.innerHTML=panelQuiz();
@@ -145,13 +146,13 @@ var D=Object.keys(DREAM).map(function(k){return '<button class="btn ac'+(sel.dre
 var G=GOALN.map(function(n,i){return '<button class="btn'+(sel.goal===i?' sel':'')+'" onclick="setGoal('+i+')"><b style="font-family:var(--f-d);font-weight:400">'+n+'</b><br><small style="color:var(--mute)">'+GD[i]+'</small></button>'}).join('');
 var sv=peekSave(),cont='';
 if(sv)cont='<button class="btn main" style="background:var(--mint)" onclick="continueGame()">▶ 이어하기 · '+esc(sv.nm)+' ('+LVN[Math.min(sv.lv||0,2)]+' '+(sv.qn||0)+'/12)</button>';
-return '<h2 class="big">쑥쑥 성장 스토리</h2><p class="sub" style="text-align:center">학년을 고르면 초등·중등·고등을 지나며 그 학년 문제만 12개씩, 총 36문제를 풀어 대학에 가요.</p>'+cont+
+return '<div class="st-hero">'+(ART.cover?artImg('cover','st-cover'):'')+'<div class="st-ttl"><small>초3 ~ 고3, 36문제로 만드는 성장 이야기</small><h1>쑥쑥 성장 스토리</h1><b>대학 가는 길</b></div></div><div class="st-body"><p class="sub" style="text-align:center">학년을 고르면 초등·중등·고등을 지나며 그 학년 문제만 12개씩, 총 36문제를 풀어 대학에 가요.</p>'+cont+
 '<p class="grp">① 주인공</p><div class="row2"><button class="btn choice-portrait'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">'+artImg('student/m0')+'남자 아이</button><button class="btn choice-portrait'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">'+artImg('student/f0')+'여자 아이</button></div>'+
 '<p class="grp">② 학년 (끝까지 이 학년 문제가 나와요)</p><div class="row">'+[0,1,2,3].map(function(i){return '<button class="btn'+(sel.gr===i?' sel':'')+'" style="text-align:center" onclick="setGr('+i+')">'+GR[i]+'</button>'}).join('')+'</div>'+
-'<p class="grp">③ 이름</p><input class="in" id="nmin" maxlength="4" placeholder="'+(sel.g==='f'?'서연':'민준')+'" autocomplete="off">'+
+'<p class="grp">③ 이름</p><input class="in" id="nmin" maxlength="4" placeholder="이름을 입력하세요" autocomplete="off"><p class="st-warn" id="nmwarn"></p>'+
 '<p class="grp">④ 희망 계열</p><div class="acts">'+D+'</div>'+
 '<p class="grp">⑤ 목표 대학 수준</p><div class="row3">'+G+'</div>'+
-'<button class="btn main" onclick="startNew()">✨ 새 이야기 시작</button><div class="row"><button class="btn ghost" onclick="openHelp()">게임 방법</button><button class="btn ghost" onclick="openCodex(true)">엔딩 도감</button></div>'}
+'<button class="btn main" onclick="startNew()">✨ 시작하기</button><div class="row"><button class="btn ghost" onclick="openHelp()">게임 방법</button><button class="btn ghost" onclick="openCodex(true)">엔딩 도감</button></div></div>'}
 function actBtn(k,sub,o){
 o=o||{};
 return '<button class="btn ac'+(o.wide?' wide':'')+(o.warn?' warn':'')+'" onclick="act(\''+k+'\')">'+(o.rec?'<span class="rec">추천</span>':'')+(ART['subject/'+k]?artImg('subject/'+k,'illustrated-icon'):'<span class="ic">'+ACI[k]+'</span>')+'<span class="tx"><b>'+ACT[k].name+'</b><small>'+sub+'</small></span></button>'}
@@ -260,7 +261,7 @@ function setG(g){sel.g=g;sfx('tap');var v=($('nmin')||{}).value;render();if(v)$(
 function setD(d){sel.dream=d;sfx('tap');var v=($('nmin')||{}).value;render();if(v)$('nmin').value=v}
 function setGoal(i){sel.goal=i;sfx('tap');var v=($('nmin')||{}).value;render();if(v)$('nmin').value=v}
 function setTab(t){tab=t;sfx('tap');render()}
-function startNew(){sfx('tap');var el=$('nmin'),nm=el?el.value.trim():'';startGame(st,{g:sel.g,gr:sel.gr,nm:nm,dream:sel.dream,goal:sel.goal});prevS=null;lastPhase='title';freshRoom();render()}
+function startNew(){var el=$('nmin'),nm=el?el.value.trim():'';if(el&&!nm){sfx('no');var w=$('nmwarn');if(w)w.textContent='이름을 입력해 주세요!';el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.focus();return}sfx('tap');startGame(st,{g:sel.g,gr:sel.gr,nm:nm,dream:sel.dream,goal:sel.goal});prevS=null;lastPhase='title';freshRoom();render()}
 function continueGame(){if(!loadSave())return;sfx('tap');prevS=null;lastPhase='title';render()}
 function startOver(){sfx('tap');st=newState();prevS=null;lastPhase='end';render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
 function act(k){sfx('tap');doAct(st,k);render()}
