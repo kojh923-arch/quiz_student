@@ -164,7 +164,7 @@ button{font-family:inherit;color:inherit}
 .room.editing .mms{animation:none}
 .pin{animation:pin .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pin{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
-.mmw{position:absolute;transform:translate(-50%,-94%);aspect-ratio:2/3;pointer-events:none;background:none;border:0;padding:0;display:block}
+.mmw{position:absolute;transform:translate(-50%,-98%);pointer-events:none;background:none;border:0;padding:0;display:block}
 .mmf{display:block;width:100%;height:100%;position:relative}
 .mms{position:relative;display:block;width:100%;transform-origin:50% 100%;filter:drop-shadow(3px 3px 0 rgba(60,40,20,.2))}
 .mms img{display:block;width:100%;height:auto;image-rendering:pixelated;pointer-events:none}
@@ -269,10 +269,12 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 /* SVG 캐릭터 */
 .ac .tx{display:flex;flex-direction:column;gap:1px}
 .ac small{display:block}
-.mmw{aspect-ratio:2/3}
+.painted-avatar{display:block;width:100%;height:auto;aspect-ratio:var(--paint-ratio);overflow:visible;pointer-events:none}
+.mmw .mms{filter:drop-shadow(0 2px 1.5px #643c344a)}
 .chr{display:block;width:100%;height:auto;overflow:visible}
 .mms{filter:none}
-.wc .mms.thumb{width:48px;display:block;margin:0 auto}
+.wc .mms.thumb{width:40px;height:78px;display:grid;place-items:center;margin:0 auto}
+.wc .thumb .painted-avatar{width:auto;height:70px;max-width:38px}
 .chr .arm{transition:transform .25s}
 .chr .aL{transform:rotate(7deg)}.chr .aR{transform:rotate(-7deg)}
 .p-cheer .aL{animation:wvL .5s ease-in-out infinite alternate}.p-cheer .aR{animation:wvR .5s ease-in-out infinite alternate}
@@ -314,8 +316,9 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 #scene.cinematic .scene-art{animation:scene-pan 5s cubic-bezier(.2,.6,.28,1) both}
 @keyframes scene-pan{from{transform:scale(1.12) translateX(-2%)}to{transform:scale(1.015) translateX(0)}}
 #scene .scene-actor{position:absolute;left:50%;bottom:5%;width:25%;height:58%;transform:translateX(-50%);display:grid;align-items:end;justify-items:center}
-#scene .scene-actor :is(.chr,.full-student){display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 4px #4d29284f)}
+#scene .scene-actor :is(.chr,.full-student,.painted-avatar){display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 4px #4d29284f)}
 #scene .scene-actor{display:flex;align-items:flex-end;justify-content:center}
+#scene .scene-actor .painted-avatar{width:auto;max-width:100%;object-fit:initial}
 #scene:not(.cinematic) .scene-actor{height:64%;width:39%;bottom:4%}
 #scene.cinematic .scene-actor{animation:scene-arrive .64s .15s cubic-bezier(.18,.75,.27,1) both}
 @keyframes scene-arrive{from{opacity:0;transform:translate(-35%,12%) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}

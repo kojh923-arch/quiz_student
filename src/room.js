@@ -146,7 +146,6 @@ function stageLook(){
 var look=st.phase==='title'&&!R.custom?dfLook(sel.g):R.look;
 return Object.assign({outfit:'school'},look);
 }
-var FACEP={study:'smile',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
 var HANDP={family:'bear'};
 var EMOP={rest:'💤',play:'🎶',family:'💕',run:'💨'};
 function bubbleOf(){
@@ -214,10 +213,11 @@ var newPut=null;
 function drawItems(){
 var h='';R.put.forEach(function(p){h+=itemHTML(p,newPut===p.id)});
 $('items').innerHTML=h;newPut=null}
-function growA(){if(st.phase==='title')return Math.min(.14,sel.gr*.045);var a=Math.min(1,(st.lv*12+st.qn)/35);return Math.min(1,a+(st.gr||0)*.02)}
 function drawMini(){
 var pose=poseOf(),L=stageLook(),g=st.phase==='title'?sel.g:st.g;
-var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=16+a*5;
+var lv=st.phase==='title'?0:Math.min(2,st.lv);
+var profile=PAINTED_STUDENTS[paintedStudent(g,lv)];
+var w=(28+lv*2)*708/875*profile.w/300;
 if(L.hand==='none'&&HANDP[pose])L.hand=HANDP[pose];
 var el=$('mm');
 el.className='mmw p-'+(edit?'idle':pose)+(edit&&selId==='avatar'?' sel':'');
@@ -225,7 +225,7 @@ el.style.width=w+'%';el.style.left=R.avatar.x+'%';el.style.top=R.avatar.y+'%';el
 el.disabled=!edit;
 el.setAttribute('aria-pressed',String(edit&&selId==='avatar'));
 var emo=EMOP[pose]?'<span class="emo">'+EMOP[pose]+'</span>':'',bb=edit?'':bubbleOf();
-el.innerHTML='<span class="mmf"><span class="mms">'+charSVG(L,{face:FACEP[pose]||'smile',pose:edit?'idle':pose,g:g,s:a,lv:lv})+'</span></span>'+emo+(bb?'<span class="bub">'+esc(bb)+'</span>':'')}
+el.innerHTML='<span class="mmf"><span class="mms">'+paintedAvatar(L,g,lv,edit?'idle':pose)+'</span></span>'+emo+(bb?'<span class="bub">'+esc(bb)+'</span>':'')}
 var lastAmb=-1;
 function drawAmb(q){
 if(q===lastAmb)return;lastAmb=q;
@@ -273,7 +273,7 @@ actor=artImg('student/'+sel.g+'0','full-student');
 }else if(st.phase==='event'&&st.evt){
 var motif=motifOf(st.evt);
 key='event/'+motif;eventId=st.evt.id;motion=EVENT_ANIM[motif];label=st.evt.title;
-actor=charSVG(stageLook(),{face:motion==='rain'?'sad':(motion==='confetti'?'sparkle':'smile'),g:st.g,s:growA(),lv:Math.min(2,st.lv)});
+actor=paintedAvatar(stageLook(),st.g,Math.min(2,st.lv),motion==='rain'?'sad':'idle');
 }else if(st.phase==='lvup'){
 key='ending/graduation';motion='confetti';
 label=LVN[st.lv-1]+' 졸업';
@@ -410,7 +410,7 @@ var cur=stageLook()[g],g2=(st.phase==='title'?sel.g:st.g);
 return MMO[g].map(function(o){
 var id=g+':'+o[0],lk=WEARC[id]&&!R.own[id],L=stageLook();L[g]=o[0];
 var on=(cur===o[0])||(g==='color'&&!cur&&((g2==='f'&&o[0]==='pink')||(g2!=='f'&&o[0]==='sky')));
-var thumb=charSVG(L,{face:'smile',g:g2,s:0.2},'thumb');
+var thumb=paintedAvatar(L,g2,st.phase==='title'?0:Math.min(2,st.lv),'idle');
 return '<button class="wc'+(on?' on':'')+(lk?' lk':'')+'" onclick="wearOpt(\''+g+'\',\''+o[0]+'\')">'+(lk?'<span class="lock">🔒</span>':'')+'<span class="mms thumb">'+thumb+'</span><b>'+esc(o[1])+'</b>'+(lk?'<small>'+esc(lockText(id))+'</small>':'')+'</button>'}).join('')}
 var FGROUPS=[['all','전체'],['floor','가구'],['surface','소품'],['wall','벽 장식'],['pet','반려동물']];
 function itemGroup(id){
