@@ -141,12 +141,12 @@ try{var fr=document.querySelector('.frame'),y=fr.offsetTop+fr.offsetHeight*0.62;
 lastPhase=st.phase;saveGame()}
 /* ---------- panels ---------- */
 function panelTitle(){
-var D=Object.keys(DREAM).map(function(k){return '<button class="btn ac'+(sel.dream===k?' sel':'')+'" onclick="setD(\''+k+'\')"><span class="ic">'+DI[k]+'</span><b>'+DREAM[k].n+'</b><small>'+DD[k]+'</small></button>'}).join('');
+var D=Object.keys(DREAM).map(function(k){return '<button class="btn ac'+(sel.dream===k?' sel':'')+'" onclick="setD(\''+k+'\')">'+artImg('dream/'+k,'illustrated-icon')+'<b>'+DREAM[k].n+'</b><small>'+DD[k]+'</small></button>'}).join('');
 var G=GOALN.map(function(n,i){return '<button class="btn'+(sel.goal===i?' sel':'')+'" onclick="setGoal('+i+')"><b style="font-family:var(--f-d);font-weight:400">'+n+'</b><br><small style="color:var(--mute)">'+GD[i]+'</small></button>'}).join('');
 var sv=peekSave(),cont='';
 if(sv)cont='<button class="btn main" style="background:var(--mint)" onclick="continueGame()">▶ 이어하기 · '+esc(sv.nm)+' ('+LVN[Math.min(sv.lv||0,2)]+' '+(sv.qn||0)+'/12)</button>';
 return '<h2 class="big">쑥쑥 성장 스토리</h2><p class="sub" style="text-align:center">학년을 고르면 초등·중등·고등을 지나며 그 학년 문제만 12개씩, 총 36문제를 풀어 대학에 가요.</p>'+cont+
-'<p class="grp">① 주인공</p><div class="row2"><button class="btn'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">👦 남자 아이</button><button class="btn'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">👧 여자 아이</button></div>'+
+'<p class="grp">① 주인공</p><div class="row2"><button class="btn choice-portrait'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">'+artImg('student/m0')+'남자 아이</button><button class="btn choice-portrait'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">'+artImg('student/f0')+'여자 아이</button></div>'+
 '<p class="grp">② 학년 (끝까지 이 학년 문제가 나와요)</p><div class="row">'+[0,1,2,3].map(function(i){return '<button class="btn'+(sel.gr===i?' sel':'')+'" style="text-align:center" onclick="setGr('+i+')">'+GR[i]+'</button>'}).join('')+'</div>'+
 '<p class="grp">③ 이름</p><input class="in" id="nmin" maxlength="4" placeholder="'+(sel.g==='f'?'서연':'민준')+'" autocomplete="off">'+
 '<p class="grp">④ 희망 계열</p><div class="acts">'+D+'</div>'+
@@ -154,7 +154,7 @@ return '<h2 class="big">쑥쑥 성장 스토리</h2><p class="sub" style="text-a
 '<button class="btn main" onclick="startNew()">✨ 새 이야기 시작</button><div class="row"><button class="btn ghost" onclick="openHelp()">게임 방법</button><button class="btn ghost" onclick="openCodex(true)">엔딩 도감</button></div>'}
 function actBtn(k,sub,o){
 o=o||{};
-return '<button class="btn ac'+(o.wide?' wide':'')+(o.warn?' warn':'')+'" onclick="act(\''+k+'\')">'+(o.rec?'<span class="rec">추천</span>':'')+'<span class="ic">'+ACI[k]+'</span><span class="tx"><b>'+ACT[k].name+'</b><small>'+sub+'</small></span></button>'}
+return '<button class="btn ac'+(o.wide?' wide':'')+(o.warn?' warn':'')+'" onclick="act(\''+k+'\')">'+(o.rec?'<span class="rec">추천</span>':'')+(ART['subject/'+k]?artImg('subject/'+k,'illustrated-icon'):'<span class="ic">'+ACI[k]+'</span>')+'<span class="tx"><b>'+ACT[k].name+'</b><small>'+sub+'</small></span></button>'}
 function panelAct(){
 var w=weakest(st),dots='',i;
 for(i=0;i<PERLV;i++)dots+='<u'+(i<st.qn?' class="on"':'')+'></u>';
@@ -181,8 +181,8 @@ return h+'</div>'}
 function panelQuiz(){
 var z=st.quiz,c=st.qctx,i,dots='';
 for(i=0;i<c.n;i++)dots+='<u'+(i<=c.i?' class="on"':'')+'></u>';
-var lab=c.fin?'수능 문제':(IC[z.k]+' '+LB[z.k]);
-var h='<div class="qh"><p class="tag" style="background:'+(STC[z.k]||'#4A2F45')+'">'+lab+' · '+GR[st.gr]+' 문제</p><div class="dots" aria-label="문제 '+(c.i+1)+'/'+c.n+'">'+dots+'</div></div><h2 class="q" style="border-left:6px solid '+(STC[z.k]||'#4A2F45')+'">'+esc(z.q)+'</h2><div class="choices">';
+var lab=c.fin?'수능 문제':LB[z.k];
+var h='<div class="qh"><p class="tag illustrated-tag" style="background:'+(STC[z.k]||'#4A2F45')+'">'+artImg('subject/'+z.k)+lab+' · '+GR[st.gr]+' 문제</p><div class="dots" aria-label="문제 '+(c.i+1)+'/'+c.n+'">'+dots+'</div></div><h2 class="q" style="border-left:6px solid '+(STC[z.k]||'#4A2F45')+'">'+esc(z.q)+'</h2><div class="choices">';
 z.opts.forEach(function(o,i){h+='<button class="btn choice" onclick="pickQuiz('+i+')"><span class="n">'+(i+1)+'</span><span>'+esc(o)+'</span></button>'});
 return h+'</div>'}
 function panelQuizRes(){
@@ -198,7 +198,7 @@ if(!c.fin){var gl=merge(c.ch);if(last&&c.r)h+=paras(c.r);h+='<div class="chips">
 h+='<button class="btn main" onclick="afterQuiz()">'+(last?(c.fin?'수능 결과 보기 ▶':'다음 계절로 ▶'):'다음 문제 ▶')+'</button>';
 return h}
 function panelResult(){
-var r=st.res,h='<p class="tag ev">'+esc(r.title)+'</p>'+(r.roll?'<p class="'+(r.roll.ok?'tag okc':'tag ev')+'">'+(r.roll.ok?'🎉 성공!':'😢 아쉽게 실패')+'</p>':'')+paras(r.r)+'<div class="chips">'+chips(r.ch)+'</div>';
+var r=st.res,illustration=ART['act/'+r.act]?artImg('act/'+r.act,'result-art'):'',h=illustration+'<p class="tag ev">'+esc(r.title)+'</p>'+(r.roll?'<p class="'+(r.roll.ok?'tag okc':'tag ev')+'">'+(r.roll.ok?'🎉 성공!':'😢 아쉽게 실패')+'</p>':'')+paras(r.r)+'<div class="chips">'+chips(r.ch)+'</div>';
 return h+'<button class="btn main" onclick="goNext()">'+(st.resKind==='ev'?'계속하기 ▶':'다음 계절로 ▶')+'</button>'}
 function panelSlice(){
 var s=st.s,b0={kor:10,mat:10,eng:10,sci:10,sta:15,men:50,par:40,fri:30},best=null,k,h;
@@ -242,7 +242,7 @@ function closeModal(){$('modal').classList.remove('on');codexOpen=false}
 function openCodex(v){
 if(!v){closeModal();return}
 codexOpen=true;var got=getCodex(),n=got.filter(function(k){return ENDINGS.some(function(e){return e.k===k})}).length;
-showModal('<h2 style="font-family:var(--f-d);font-weight:400;margin:0 0 8px">📖 엔딩 도감 ('+n+'/'+ENDINGS.length+')</h2><ul class="codex">'+ENDINGS.map(function(e){var g=got.indexOf(e.k)>=0;return '<li class="'+(g?'got':'')+'"><b>'+(g?esc(e.n):'? ? ?')+'</b><span>'+(g?esc(fmt({nm:'주인공',dream:'hum',goal:1,fin:null},e.p[0]).slice(0,40))+'…':'아직 만나지 못한 엔딩')+'</span></li>'}).join('')+'</ul><button class="btn" style="text-align:center" onclick="closeModal()">닫기</button>')}
+showModal('<h2 style="font-family:var(--f-d);font-weight:400;margin:0 0 8px">📖 엔딩 도감 ('+n+'/'+ENDINGS.length+')</h2><ul class="codex">'+ENDINGS.map(function(e){var g=got.indexOf(e.k)>=0;return '<li class="'+(g?'got':'')+'">'+(g?artImg('ending/'+e.k,'codex-thumb'):'')+'<b>'+(g?esc(e.n):'? ? ?')+'</b><span>'+(g?esc(fmt({nm:'주인공',dream:'hum',goal:1,fin:null},e.p[0]).slice(0,40))+'…':'아직 만나지 못한 엔딩')+'</span></li>'}).join('')+'</ul><button class="btn" style="text-align:center" onclick="closeModal()">닫기</button>')}
 function openHelp(){
 showModal('<h2 style="font-family:var(--f-d);font-weight:400;margin:0 0 4px">❓ 게임 방법</h2><ul>'+
 '<li>처음에 고른 <b>학년 문제만</b> 초등·중등·고등 내내 나와요.</li>'+

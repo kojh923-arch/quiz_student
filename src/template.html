@@ -147,10 +147,7 @@ button{font-family:inherit;color:inherit}
 .swin::before,.swin::after{content:"";position:absolute;background:#fff;opacity:.9}
 .swin::before{left:50%;top:0;bottom:0;width:3px;margin-left:-1px}.swin::after{top:50%;left:0;right:0;height:3px}
 .swin.s1{background:linear-gradient(#8fd3ff,#d8f3ff)}.swin.s2{background:linear-gradient(#ffd9a8,#ffeccf)}.swin.s3{background:linear-gradient(#c9d8ee,#eef3fb)}
-.swin i{position:absolute;top:-25%;font-style:normal;font-size:13px;line-height:1;animation:fall 3.8s linear infinite}
-.swin.s1 i{animation:none;top:12%}.swin.s1 i:nth-child(n+2){display:none}
-@keyframes fall{to{transform:translateY(120px) rotate(200deg)}}
-.ri{position:absolute;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(60,40,20,.18));user-select:none;-webkit-user-drag:none}
+.ri{position:absolute;image-rendering:auto;filter:drop-shadow(3px 3px 0 rgba(60,40,20,.18));user-select:none;-webkit-user-drag:none}
 .room.editing .ri{cursor:grab;touch-action:none;outline:2px dashed rgba(224,97,143,.55);outline-offset:-2px}
 .room.editing .ri.sel{outline:2px solid var(--rose);background:rgba(224,97,143,.12)}
 .pin{animation:pin .45s cubic-bezier(.3,1.6,.5,1)}
@@ -306,24 +303,19 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 #scene{position:absolute;inset:0;z-index:950;display:none;overflow:hidden;container-type:inline-size}
 #scene.on{display:block;animation:scIn .5s ease-out}
 @keyframes scIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
-#scene.sc-class{background:linear-gradient(180deg,#FFF3C9,#FFD9E8)}
-#scene.sc-sun{background:linear-gradient(180deg,#BDEBFF,#FFF1C9)}
-#scene.sc-field{background:linear-gradient(180deg,#C9F0FF,#D8F7C8)}
-#scene.sc-cere{background:linear-gradient(180deg,#FFD6EA,#E3D6FF)}
-#scene.sc-night{background:linear-gradient(180deg,#2F2A5C,#6B5AA8)}
-#scene .bar{position:absolute;left:0;right:0;height:9%;background:#4A3447;z-index:5;animation:barIn .6s ease-out both}
-#scene .bar.t{top:0;--d:-100%}#scene .bar.b{bottom:0;--d:100%}
-@keyframes barIn{from{transform:translateY(var(--d))}to{transform:none}}
-#scene .ground{position:absolute;left:-10%;right:-10%;bottom:9%;height:30%;background:rgba(255,255,255,.55);border-radius:50% 50% 0 0}
-#scene .props i{position:absolute;top:18%;font-style:normal;font-size:clamp(20px,9cqw,40px);animation:bobm 3.2s ease-in-out infinite}
-@keyframes bobm{50%{transform:translateY(-12px) rotate(6deg)}}
-#scene .who{position:absolute;left:50%;bottom:12%;width:30%;transform:translateX(-50%);animation:pop .6s .2s cubic-bezier(.3,1.6,.5,1) both}
-#scene .who svg{width:100%;display:block}
-@keyframes pop{from{transform:translateX(-50%) scale(.3);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-#scene .ttl{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:6;background:rgba(255,255,255,.92);color:#4A3447;border-radius:20px;padding:6px 16px;font-weight:800;font-size:clamp(14px,5cqw,20px);white-space:nowrap;box-shadow:0 4px 10px rgba(120,80,120,.2);animation:ttlIn .7s .4s both}
-@keyframes ttlIn{from{opacity:0;top:4%}to{opacity:1;top:14%}}
+#scene .scene-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scene .scene-actor{position:absolute;left:50%;bottom:6%;width:25%;height:55%;transform:translateX(-50%);display:grid;justify-items:center;align-items:end}
+#scene .scene-actor img{display:block;max-width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(67,39,39,.24))}
+#scene .scene-actor svg{display:block;width:100%;max-height:100%;filter:drop-shadow(0 3px 5px rgba(67,39,39,.24))}
+#scene .scene-title{position:absolute;left:50%;top:13%;transform:translateX(-50%);max-width:85%;width:max-content;text-align:center;background:#FFF8EEEA;color:var(--ink);border-radius:18px;padding:5px 12px;font-family:var(--f-d);font-size:clamp(13px,5cqw,22px);line-height:1.2}
 #items img{filter:saturate(.92) drop-shadow(0 2px 2px rgba(120,80,120,.18))}
-
+.swin img{display:block;width:100%;height:100%;object-fit:cover}
+.choice-portrait{display:flex;align-items:center;gap:9px}
+.choice-portrait img{width:32px;height:46px;object-fit:contain}
+.ac .illustrated-icon,.illustrated-tag img,.result-art{display:block;width:40px;height:40px;object-fit:contain;border-radius:6px}
+.illustrated-tag{display:inline-flex;align-items:center;gap:7px}
+.illustrated-tag img{width:25px;height:25px}
+.codex-thumb{display:block;aspect-ratio:2.2;object-fit:cover;width:100%;border-radius:8px;margin-bottom:6px}
 /* 공부 모션 */
 #studyfx{position:absolute;inset:0;z-index:860;pointer-events:none;overflow:hidden;display:none;container-type:inline-size}
 #studyfx.on{display:block}
@@ -332,62 +324,6 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 #studyfx .halo{position:absolute;left:50%;top:67%;width:46%;aspect-ratio:1;border:3px dashed var(--c,#FF7AA2);border-radius:50%;transform:translate(-50%,-50%);opacity:.45;animation:spin 14s linear infinite}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 #studyfx.s-kor{--c:#7B6BD0}#studyfx.s-mat{--c:#378ADD}#studyfx.s-eng{--c:#19A7A0}#studyfx.s-sci{--c:#E08A3C}
-/* 이벤트 모션 */
-#scene.sc-rain{background:linear-gradient(180deg,#B9C7DD,#DDE6F2)}
-#scene .mot{position:absolute;inset:0;z-index:2}
-#scene .mot i{position:absolute;font-style:normal;font-size:clamp(22px,9cqw,42px)}
-.bd{position:absolute;left:10%;top:24%;width:46%;height:26%;background:#4C7A63;border:4px solid #B98A5B;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.12);overflow:hidden}
-.bd span{position:absolute;left:8%;top:22%;color:#fff;font-weight:800;font-size:clamp(14px,5.5cqw,24px);white-space:nowrap;overflow:hidden;width:0;animation:wr 4s steps(8) infinite}
-@keyframes wr{0%{width:0}60%,100%{width:90%}}
-.bell{left:70%;top:20%;transform-origin:50% 0;animation:ring 1.2s ease-in-out infinite}
-@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-16deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-8deg)}}
-.pcl{left:62%;top:46%;animation:bobm 2.4s ease-in-out infinite}.bk{left:16%;top:56%;animation:bobm 3s ease-in-out infinite}
-.door{position:absolute;left:8%;top:20%;width:22%;height:42%;background:#E9C99B;border:4px solid #B98A5B;border-radius:8px 8px 0 0;overflow:hidden}
-.door b{position:absolute;inset:0;background:#B98A5B;transform-origin:0 50%;animation:dopen 4s ease-in-out infinite}
-@keyframes dopen{0%,10%{transform:scaleX(1)}30%,80%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
-.kid{left:10%;top:36%;animation:kslide 4s ease-in-out infinite}
-@keyframes kslide{0%,15%{transform:translateX(0);opacity:0}30%{opacity:1}75%,100%{transform:translateX(150%);opacity:1}}
-.sp{animation:tw 1.6s ease-in-out infinite}.sp.s1{left:56%;top:30%}.sp.s2{left:70%;top:52%;animation-delay:-.8s}
-@keyframes tw{0%,100%{transform:scale(.5);opacity:.3}50%{transform:scale(1.2);opacity:1}}
-.trk{position:absolute;left:0;right:0;bottom:12%;height:26%;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 44px) 0 18%/100% 5px no-repeat,repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 44px) 0 82%/100% 5px no-repeat,#F3B9A5;animation:trk 1.2s linear infinite;background-size:88px 5px,88px 5px,100% 100%}
-@keyframes trk{to{background-position:-88px 18%,-88px 82%,0 0}}
-.rn{bottom:22%;animation:run linear infinite}.rn.r1{animation-duration:4s}.rn.r2{animation-duration:5.2s;animation-delay:-1.5s;bottom:30%;font-size:clamp(18px,7cqw,32px)}
-@keyframes run{from{left:-12%}to{left:108%}}
-.flg{left:84%;top:30%;animation:bobm 1.6s ease-in-out infinite}.mdl{left:20%;top:16%;animation:pop2 3s ease-in-out infinite}
-@keyframes pop2{0%,60%{transform:scale(0)}75%{transform:scale(1.3)}100%{transform:scale(1)}}
-.sunr{left:68%;top:12%;font-size:clamp(34px,15cqw,64px)!important;animation:spin2 18s linear infinite}
-@keyframes spin2{to{transform:rotate(360deg)}}
-.cld{top:20%;animation:cd linear infinite}.cld.c1{animation-duration:16s}.cld.c2{top:34%;animation-duration:22s;animation-delay:-9s}
-@keyframes cd{from{left:-16%}to{left:104%}}
-.bln{left:12%;top:40%;animation:bf 4s ease-in-out infinite}.bln.b2{left:28%;top:24%;animation-delay:-2s}
-@keyframes bf{50%{transform:translateY(-16px) rotate(6deg)}}
-.cap{animation:toss 2.6s ease-in infinite}.cap.p1{left:14%;top:50%}.cap.p2{left:34%;top:56%;animation-delay:-.6s}.cap.p3{left:58%;top:52%;animation-delay:-1.2s}.cap.p4{left:78%;top:58%;animation-delay:-1.9s}
-@keyframes toss{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-120px) rotate(200deg)}100%{transform:translateY(0) rotate(360deg)}}
-.pt{top:-10%;animation:fall linear infinite}.pt.q1{left:20%;animation-duration:5s}.pt.q2{left:50%;animation-duration:6s;animation-delay:-2s}.pt.q3{left:80%;animation-duration:4.4s;animation-delay:-1s}
-@keyframes fall{to{top:105%;transform:rotate(300deg)}}
-.env{top:30%;animation:fly 3.6s ease-in-out infinite}
-@keyframes fly{0%{left:104%;top:20%;transform:scale(.6) rotate(-20deg)}60%{left:44%;top:34%;transform:scale(1.5) rotate(0)}100%{left:44%;top:34%;transform:scale(1.5)}}
-.ht{animation:hrise 2.8s ease-in infinite}.ht.h1{left:30%;top:60%}.ht.h2{left:52%;top:64%;animation-delay:-.9s}.ht.h3{left:70%;top:58%;animation-delay:-1.8s}
-@keyframes hrise{0%{transform:translateY(20px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-90px) scale(1.2);opacity:0}}
-.hs{left:10%;top:30%;font-size:clamp(46px,20cqw,86px)!important;animation:bobm 3s ease-in-out infinite}
-.stm{left:34%;top:26%;animation:hrise 2.4s ease-out infinite}.fd{left:64%;top:46%;animation:bobm 2s ease-in-out infinite}
-.pcr{top:40%;font-size:clamp(30px,12cqw,54px)!important}.pcr.l{left:10%;animation:clL 1.6s ease-in-out infinite}.pcr.r{right:10%;animation:clR 1.6s ease-in-out infinite;transform:scaleX(-1)}
-@keyframes clL{0%,100%{transform:translateX(0) rotate(-30deg)}50%{transform:translateX(70%) rotate(10deg)}}
-@keyframes clR{0%,100%{transform:scaleX(-1) translateX(0) rotate(-30deg)}50%{transform:scaleX(-1) translateX(70%) rotate(10deg)}}
-.vs{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:clamp(30px,13cqw,56px);color:#FF5C8A;text-shadow:0 3px 0 #fff,0 0 12px #FFD84A;animation:slam 1.6s ease-in-out infinite}
-@keyframes slam{0%{transform:translateX(-50%) scale(3);opacity:0}25%,100%{transform:translateX(-50%) scale(1);opacity:1}}
-.zap{animation:tw 1s ease-in-out infinite}.zap.z1{left:36%;top:46%}.zap.z2{left:60%;top:46%;animation-delay:-.5s}
-.moon{left:64%;top:16%;font-size:clamp(38px,16cqw,70px)!important;animation:glow 3s ease-in-out infinite}
-@keyframes glow{50%{filter:drop-shadow(0 0 14px #FFF3A8);transform:scale(1.08)}}
-.tw{animation:tw 2s ease-in-out infinite}.tw.t1{left:14%;top:20%}.tw.t2{left:36%;top:34%;animation-delay:-.7s}.tw.t3{left:82%;top:40%;animation-delay:-1.3s}
-.bk2{left:20%;top:52%;animation:bobm 2.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #FFF3A8)}
-.bub{animation:bpop 3s ease-in-out infinite;opacity:0}.bub.u1{left:14%;top:26%}.bub.u2{left:66%;top:20%;animation-delay:-1s}.bub.u3{left:70%;top:46%;animation-delay:-2s}
-@keyframes bpop{0%{transform:scale(0);opacity:0}15%{transform:scale(1.2);opacity:1}30%,70%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0}}
-.umb{left:62%;top:18%;font-size:clamp(34px,14cqw,62px)!important;animation:bobm 3s ease-in-out infinite}
-.dr{position:absolute;top:-10%;width:3px;height:16px;background:#7FA6D9;border-radius:2px;animation:drop .9s linear infinite}
-@keyframes drop{to{top:100%}}
-.st{animation:sburst 2.4s ease-out infinite;opacity:0}.st.a1{left:18%;top:30%}.st.a2{left:72%;top:24%;animation-delay:-.5s}.st.a3{left:30%;top:56%;animation-delay:-1s}.st.a4{left:80%;top:52%;animation-delay:-1.5s}.st.a5{left:50%;top:18%;animation-delay:-2s}
-@keyframes sburst{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.5) rotate(90deg);opacity:1}100%{transform:scale(.8) rotate(200deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -399,7 +335,6 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 <section class="win"><div id="note"></div><div id="panel"></div></section>
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="win" id="mbody"></div></div>
-<script src="a_items.js"></script>
 <script>
 /*SCRIPT*/
 </script>

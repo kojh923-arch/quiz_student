@@ -1,6 +1,7 @@
-/* ---------- 내 방: 가구 해금 · 배치 · 미니미 옷장 (독서한걸음 도트 그림 사용) ---------- */
-var DOT='assets/room/dot/',MMI=DOT+'minimi/';
-function IU(p){return (window.IMG&&window.IMG[p])||p}
+/* ---------- 내 방: 가구 해금 · 배치 · 미니미 옷장 ---------- */
+function artImg(key, cls){
+return '<img'+(cls?' class="'+cls+'"':'')+' src="'+ART[key]+'" alt="" draggable="false">';
+}
 var WALLC=['#FDE7EE','#E6F1FF','#FFF4D2','#E4F6E0','#EFE6FF','#FFE8D4','#ECECEC','#D6F0EE'];
 var FLOORC=['#E8C79A','#D2A774','#C8B8A0','#F2E0BB','#E9B9C6','#B8D3A4'];
 var WALLI=['dday_calendar','design_frame','memo_board','mini_board','mini_shelf','wall_pocket'];
@@ -130,7 +131,7 @@ else if(SMALLI.indexOf(id)>=0){y=Math.max(top,Math.min(bot,y))}
 else{var lim=29;var dd=Math.abs(x-50)*0.617;var yy=y-69;if(dd+Math.abs(yy)>lim){var sc=lim-dd;if(sc<0){x=50+Math.sign(x-50)*(lim/0.617);yy=0}else yy=Math.sign(yy)*sc;y=69+yy}}
 return {x:x,y:y}}
 function itemZ(p){return WALLI.indexOf(p.id)>=0?1:Math.round(p.y*10)+(SMALLI.indexOf(p.id)>=0?400:0)}
-function itemSrc(p){return IU(DOT+p.id+(p.back&&TURNI.indexOf(p.id)>=0?'_back':'')+'.png')}
+function itemSrc(p){return ART['item/'+p.id+(p.back&&TURNI.indexOf(p.id)>=0?'_back':'')]}
 function itemHTML(p,isNew){
 var c=CI[p.id];
 return '<img class="ri'+(isNew?' pin':'')+(edit&&selId===p.id?' sel':'')+'" data-id="'+p.id+'" src="'+itemSrc(p)+'" alt="'+c[1]+'" draggable="false" style="left:'+p.x+'%;top:'+p.y+'%;width:'+c[2]+'%;z-index:'+itemZ(p)+';transform:translate(-50%,-50%)'+(p.flip?' scaleX(-1)':'')+'">'}
@@ -162,31 +163,38 @@ var am=$('amb');am.className='s'+q;am.innerHTML=a}
 function drawWindow(){
 var q=st.phase==='title'?0:(st.phase==='end'?1:st.q),sw=$('swin');
 sw.className='swin s'+q;drawAmb(q);
-var P=['🌸','☀️','🍂','❄️'][q],h='';for(var i=0;i<5;i++)h+='<i style="left:'+(8+i*19)+'%;animation-delay:'+(i*0.7)+'s">'+P+'</i>';
-sw.innerHTML=h}
-var MOT={
-class:['sc-class','<div class="bd"><span>가 나 다 ✎</span></div><i class="bell">🔔</i><i class="pcl">✏️</i><i class="bk">📚</i>'],
-newkid:['sc-class','<div class="door"><b></b></div><i class="kid">🧒</i><i class="sp s1">✨</i><i class="sp s2">✨</i>'],
-race:['sc-field','<div class="trk"></div><i class="rn r1">🏃</i><i class="rn r2">🏃</i><i class="flg">🚩</i><i class="mdl">🥇</i>'],
-sun:['sc-sun','<i class="sunr">☀️</i><i class="cld c1">☁️</i><i class="cld c2">☁️</i><i class="bln">🎈</i><i class="bln b2">🎈</i>'],
-cere:['sc-cere','<i class="cap p1">🎓</i><i class="cap p2">🎓</i><i class="cap p3">🎓</i><i class="cap p4">🎓</i><i class="pt q1">🌸</i><i class="pt q2">🌸</i><i class="pt q3">🌸</i>'],
-letter:['sc-cere','<i class="env">✉️</i><i class="ht h1">💗</i><i class="ht h2">💗</i><i class="ht h3">💗</i>'],
-family:['sc-sun','<i class="hs">🏠</i><i class="stm">♨️</i><i class="fd">🍗</i><i class="ht h1">💕</i><i class="ht h2">💕</i>'],
-versus:['sc-field','<i class="pcr l">✏️</i><i class="pcr r">✏️</i><b class="vs">VS</b><i class="zap z1">⚡</i><i class="zap z2">⚡</i>'],
-night:['sc-night','<i class="moon">🌙</i><i class="tw t1">⭐</i><i class="tw t2">⭐</i><i class="tw t3">⭐</i><i class="bk2">📖</i>'],
-talk:['sc-class','<i class="bub u1">💬</i><i class="bub u2">💭</i><i class="bub u3">💬</i>'],
-rain:['sc-rain','<i class="umb">☔</i>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){return '<u class="dr" style="left:'+(6+i*8)+'%;animation-delay:-'+(i*.23)+'s"></u>'}).join('')],
-stars:['sc-cere','<i class="st a1">⭐</i><i class="st a2">🌟</i><i class="st a3">⭐</i><i class="st a4">✨</i><i class="st a5">🌟</i>']};
+if(sw.dataset.season!==String(q)){
+sw.dataset.season=q;
+sw.innerHTML=artImg('season/'+q);
+}}
 var EVM={e1:'class',a1:'newkid',a2:'stars',e2:'sun',e3:'race',e4:'cere',a3:'versus',a4:'family',a5:'class',a6:'letter',a7:'versus',a8:'letter',e5:'class',e6:'rain',e7:'talk',m1:'letter',m2:'talk',m3:'family',m4:'newkid',m5:'stars',m6:'night',e8:'talk',e9:'rain',e10:'stars',e11:'sun',fin:'night',burn:'rain'};
 var EVR=[[/떡볶이|생일|파티|간식/,'family'],[/운동|피구|체육|달리|축구/,'race'],[/비 오|비가|우산/,'rain'],[/야간|야자|밤|모의|입시/,'night'],[/여행|취미|게임/,'sun'],[/봉사|독서|대회|칭찬/,'stars'],[/면담|상담|따돌림|싸움|다툼/,'talk'],[/시험|퀴즈|평가|준비물|영어/,'class']];
 function motifOf(ev){var k=EVM[ev.id];if(k)return k;for(var i=0;i<EVR.length;i++)if(EVR[i][0].test(ev.title))return EVR[i][1];return 'sun'}
 function drawScene(){
-var el=$('scene');if(!el)return;
-if(st.phase!=='event'||!st.evt||edit){el.className='';el.innerHTML='';el.dataset.k='';return}
-var ev=st.evt,k=ev.id;if(el.dataset.k===k)return;el.dataset.k=k;
-var m=MOT[motifOf(ev)],L=stageLook(),y=Math.min(st.yr,10);
-el.className='on '+m[0];
-el.innerHTML='<div class="bar t"></div><div class="bar b"></div><div class="mot">'+m[1]+'</div><div class="ground"></div><div class="who">'+charSVG(L,{face:'smile',pose:'idle',g:st.g,s:growA(),lv:Math.min(2,st.lv)})+'</div><div class="ttl">'+esc(ev.title)+'</div>'}
+var el=$('scene'),key='',actor='',label='';
+if(!edit){
+if(st.phase==='title'){
+key='cover';
+actor=artImg('student/'+sel.g+'0');
+}else if(st.phase==='event'&&st.evt){
+key='event/'+motifOf(st.evt);
+label=st.evt.title;
+actor=charSVG(stageLook(),{face:'smile',pose:'idle',g:st.g,s:growA(),lv:Math.min(2,st.lv)});
+}else if(st.phase==='lvup'){
+key='ending/graduation';
+label=LVN[st.lv-1]+' 졸업';
+actor=artImg('student/'+st.g+st.lv);
+}else if(st.phase==='end'){
+key='ending/'+st.endKey;
+}}
+var sceneId=key+':'+label+':'+sel.g;
+if(el.dataset.k===sceneId)return;
+el.dataset.k=sceneId;
+el.className=key?'on':'';
+el.innerHTML=key?artImg(key,'scene-art')+
+(actor?'<div class="scene-actor">'+actor+'</div>':'')+
+(label?'<div class="scene-title">'+esc(label)+'</div>':''):'';
+}
 var SGL={kor:['가','나','다','글','책','ㄱ','✎','문'],mat:['+','−','×','÷','7','3','=','π'],eng:['A','B','C','abc','ABC','Aa','✎','?'],sci:['⚛','🧪','🌍','🔬','✨','☀','🧲','🌱']};
 function drawStudy(){
 var el=$('studyfx');if(!el)return;
@@ -248,7 +256,7 @@ function furnCards(){
 var ids=CAT.map(function(c){return c[0]}),own=ids.filter(function(i){return R.own[i]}),lock=ids.filter(function(i){return !R.own[i]});
 var h=own.concat(lock).map(function(id){
 var c=CI[id],o=!!R.own[id],p=putOf(id);
-return '<button class="fc'+(o?'':' lk')+(p?' on':'')+'" onclick="'+(o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+IU(DOT+id+'.png')+'" alt="" draggable="false"><b>'+(o?esc(c[1]):'? ? ?')+'</b><small>'+(o?(p?'✔ 놓음':'놓기'):'🔒 '+esc(c[5]))+'</small></button>'}).join('');
+return '<button class="fc'+(o?'':' lk')+(p?' on':'')+'" onclick="'+(o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+(o?esc(c[1]):'? ? ?')+'</b><small>'+(o?(p?'✔ 놓음':'놓기'):'🔒 '+esc(c[5]))+'</small></button>'}).join('');
 return {h:h,own:own.length,all:ids.length}}
 function lockMsg(id){toastQ.push('🔒 '+lockText(id));showToast();sfx('tap')}
 function panelEdit(){
