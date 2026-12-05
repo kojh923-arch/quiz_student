@@ -146,7 +146,7 @@ var G=GOALN.map(function(n,i){return '<button class="btn'+(sel.goal===i?' sel':'
 var sv=peekSave(),cont='';
 if(sv)cont='<button class="btn main" style="background:var(--mint)" onclick="continueGame()">▶ 이어하기 · '+esc(sv.nm)+' ('+LVN[Math.min(sv.lv||0,2)]+' '+(sv.qn||0)+'/12)</button>';
 return '<h2 class="big">쑥쑥 성장 스토리</h2><p class="sub" style="text-align:center">학년을 고르면 초등·중등·고등을 지나며 그 학년 문제만 12개씩, 총 36문제를 풀어 대학에 가요.</p>'+cont+
-'<p class="grp">① 주인공</p><div class="row2"><button class="btn choice-portrait'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">'+charSVG(dfLook('m'),{g:'m'})+'남자 아이</button><button class="btn choice-portrait'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">'+charSVG(dfLook('f'),{g:'f'})+'여자 아이</button></div>'+
+'<p class="grp">① 주인공</p><div class="row2"><button class="btn choice-portrait'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">'+artImg('student/m0')+'남자 아이</button><button class="btn choice-portrait'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">'+artImg('student/f0')+'여자 아이</button></div>'+
 '<p class="grp">② 학년 (끝까지 이 학년 문제가 나와요)</p><div class="row">'+[0,1,2,3].map(function(i){return '<button class="btn'+(sel.gr===i?' sel':'')+'" style="text-align:center" onclick="setGr('+i+')">'+GR[i]+'</button>'}).join('')+'</div>'+
 '<p class="grp">③ 이름</p><input class="in" id="nmin" maxlength="4" placeholder="'+(sel.g==='f'?'서연':'민준')+'" autocomplete="off">'+
 '<p class="grp">④ 희망 계열</p><div class="acts">'+D+'</div>'+

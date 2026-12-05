@@ -146,7 +146,7 @@ function stageLook(){
 var look=st.phase==='title'&&!R.custom?dfLook(sel.g):R.look;
 return Object.assign({outfit:'school'},look);
 }
-var FACEP={study:'focus',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
+var FACEP={study:'smile',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
 var HANDP={family:'bear'};
 var EMOP={rest:'💤',play:'🎶',family:'💕',run:'💨'};
 function bubbleOf(){
@@ -217,7 +217,7 @@ $('items').innerHTML=h;newPut=null}
 function growA(){if(st.phase==='title')return Math.min(.14,sel.gr*.045);var a=Math.min(1,(st.lv*12+st.qn)/35);return Math.min(1,a+(st.gr||0)*.02)}
 function drawMini(){
 var pose=poseOf(),L=stageLook(),g=st.phase==='title'?sel.g:st.g;
-var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=18+a*5;
+var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=16+a*5;
 if(L.hand==='none'&&HANDP[pose])L.hand=HANDP[pose];
 var el=$('mm');
 el.className='mmw p-'+(edit?'idle':pose)+(edit&&selId==='avatar'?' sel':'');
@@ -269,7 +269,7 @@ var el=$('scene'),key='',actor='',label='',motion='',eventId='';
 if(!edit){
 if(st.phase==='title'){
 key='cover';
-actor=charSVG(stageLook(),{g:sel.g,s:growA()});
+actor=artImg('student/'+sel.g+'0','full-student');
 }else if(st.phase==='event'&&st.evt){
 var motif=motifOf(st.evt);
 key='event/'+motif;eventId=st.evt.id;motion=EVENT_ANIM[motif];label=st.evt.title;
@@ -277,7 +277,7 @@ actor=charSVG(stageLook(),{face:motion==='rain'?'sad':(motion==='confetti'?'spar
 }else if(st.phase==='lvup'){
 key='ending/graduation';motion='confetti';
 label=LVN[st.lv-1]+' 졸업';
-actor=charSVG(stageLook(),{face:'sparkle',g:st.g,s:growA(),lv:Math.min(2,st.lv)});
+actor=artImg('student/'+st.g+st.lv,'full-student');
 }else if(st.phase==='end'){
 key='ending/'+st.endKey;motion=endingOf(st.endKey).ok?'confetti':'dust';
 }}
