@@ -4,7 +4,7 @@ function paintGradient(id, color, darker){
 return '<linearGradient id="'+id+'" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="'+shade(color,1.08)+'"/><stop offset=".52" stop-color="'+color+'"/><stop offset="1" stop-color="'+shade(color,darker)+'"/></linearGradient>';
 }
 var MMO={
-hair:[['spiky','삐죽 머리'],['short','단정 머리'],['bob','단발'],['twin','양갈래'],['bun','똥머리'],['long','긴 머리']],
+hair:[['spiky','포슬 머리'],['short','단정 머리'],['bob','단발'],['twin','양갈래'],['bun','똥머리'],['long','긴 머리']],
 hairColor:[['brown','갈색','#8A5A3C'],['black','검정','#3A3340'],['chestnut','밤색','#B8693A'],['blonde','금발','#F2C86A'],['pink','분홍','#F29BBB'],['sky','하늘','#7FB6EA']],
 skin:[['light','밝은 피부','#FFE2CC'],['tan','보통 피부','#F6CBA6'],['brown','구릿빛 피부','#D9A27A']],
 outfit:[['school','기본 교복'],['knit','가디건'],['overalls','멜빵바지'],['sailor','세일러복']],
@@ -22,11 +22,12 @@ if(style==='twin')return '<circle cx="-49" cy="2" r="14" '+s+'/><circle cx="49" 
 if(style==='bun')return '<circle cx="0" cy="-50" r="15" '+s+'/>';
 return ''}
 function hairFront(style,c){
-var s='fill="'+c+'" stroke="'+STK+'" stroke-width="1.6" stroke-linejoin="round"';
-var base='<path d="M-42,-2 Q-46,-46 0,-46 Q46,-46 42,-2 Q38,-22 24,-25 Q12,-13 0,-27 Q-12,-13 -24,-25 Q-38,-22 -42,-2Z" '+s+'/>';
-if(style==='spiky')base='<path d="M-42,-2 Q-48,-34 -34,-44 L-26,-54 L-16,-45 L-6,-58 L4,-46 L14,-56 L22,-44 L34,-50 Q48,-34 42,-2 Q38,-22 24,-25 Q12,-13 0,-27 Q-12,-13 -24,-25 Q-38,-22 -42,-2Z" '+s+'/>';
-if(style==='bob'||style==='long')base='<path d="M-44,6 Q-48,-47 0,-47 Q48,-47 44,6 Q40,-18 26,-24 Q8,-30 0,-20 Q-8,-30 -26,-24 Q-40,-18 -44,6Z" '+s+'/>';
-return base}
+var shape='M-40,2 C-44,-16 -40,-30 -29,-36 C-19,-46 9,-49 24,-40 C40,-33 45,-15 36,4 C32,-12 27,-16 20,-19 C11,-11 1,-13 -4,-17 C-11,-10 -23,-9 -28,-13 Q-34,-8 -40,2Z';
+if(style==='spiky')shape='M-39,4 C-44,-8 -43,-17 -37,-24 Q-46,-27 -39,-33 Q-32,-37 -25,-34 Q-29,-43 -18,-45 Q-8,-48 -2,-41 Q0,-51 10,-49 Q20,-48 22,-41 Q31,-42 37,-35 Q45,-23 36,1 Q33,-12 23,-18 C15,-11 6,-11 1,-18 C-7,-10 -16,-10 -22,-16 Q-30,-14 -39,4Z';
+if(style==='bob'||style==='long')shape='M-41,9 C-50,-17 -39,-41 -20,-46 C-4,-52 10,-48 15,-44 C34,-43 44,-25 43,-7 L37,12 Q31,-15 16,-25 Q11,-32 8,-34 C2,-22 -11,-15 -28,-10 Q-37,-7 -41,9Z';
+var line='M-28,-23 Q-15,-35 3,-38 M-16,-20 Q-8,-33 5,-39 M14,-37 Q30,-29 33,-17';
+return '<path d="'+shape+'" fill="'+c+'" stroke="'+STK+'" stroke-width="1.5"/><path d="'+line+'" fill="none" stroke="'+shade(c,1.22)+'" stroke-width="1.25" stroke-linecap="round" opacity=".75"/>';
+}
 function hatSVG(h){
 var o='stroke="'+STK+'" stroke-width="2" stroke-linejoin="round"';
 if(h==='ribbon')return '<g transform="translate(26,-34)"><path d="M0,0 L-14,-9 L-14,9Z M0,0 L14,-9 L14,9Z" fill="#FF8FB1" '+o+'/><circle r="4.5" fill="#FF6B97" '+o+'/></g>';
@@ -44,21 +45,28 @@ if(g==='round')return '<g fill="rgba(255,255,255,.25)" stroke="#5A4A5A" stroke-w
 if(g==='heart')return '<g fill="#FF8FB1" stroke="#6B4A4A" stroke-width="1.8"><path d="M-14,16 C-30,4 -22,-6 -14,2 C-6,-6 2,4 -14,16Z"/><path d="M14,16 C-2,4 6,-6 14,2 C22,-6 30,4 14,16Z"/></g>';
 return ''}
 function eyesSVG(f){
-var D='#3A2A2E',L=-14,Rr=14,e=function(x){return '<ellipse cx="'+x+'" cy="5" rx="4.3" ry="5.6" fill="'+D+'"/><circle cx="'+(x-1.4)+'" cy="2.6" r="1.7" fill="#fff"/><circle cx="'+(x+1.6)+'" cy="7" r=".9" fill="#fff"/>'};
-var arc=function(x,up){return '<path d="M'+(x-5)+','+(up?8:3)+' Q'+x+','+(up?-1:11)+' '+(x+5)+','+(up?8:3)+'" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'};
-var heart=function(x){return '<path d="M'+x+',11 C'+(x-12)+',2 '+(x-6)+',-4 '+x+',2 C'+(x+6)+',-4 '+(x+12)+',2 '+x+',11Z" fill="#FF6B97"/>'};
-if(f==='sparkle')return '<g class="eyes">'+arc(L,1)+arc(Rr,1)+'</g>';
-if(f==='sleepy'||f==='sad')return '<g class="eyes">'+arc(L,0)+arc(Rr,0)+(f==='sad'?'<path d="M-17,13 Q-19,18 -16,19 Q-13,18 -17,13Z" fill="#8CCBFF"/>':'')+'</g>';
-if(f==='wink')return '<g class="eyes">'+e(L)+arc(Rr,1)+'</g>';
-if(f==='heart')return '<g class="eyes">'+heart(L)+heart(Rr)+'</g>';
-return '<g class="eyes blink">'+e(L)+e(Rr)+'</g>'}
+var dark='#4B3635',left=-15,right=11;
+function eye(x){
+return '<path d="M'+(x-5)+',4 q5,-4 10,0" fill="none" stroke="'+dark+'" stroke-width="1.1"/>'+
+'<ellipse cx="'+(x+1)+'" cy="5" rx="3.05" ry="4.25" fill="'+dark+'"/><circle cx="'+(x+1.7)+'" cy="3.8" r="1.05" fill="#FFF7ED"/>';
+}
+function arc(x,high){
+return '<path d="M'+(x-4)+','+(high?7:4)+' q4,'+(high?-5:4)+' 8,0" fill="none" stroke="'+dark+'" stroke-width="1.7" stroke-linecap="round"/>';
+}
+if(f==='focus')return '<g class="eyes">'+eye(left)+eye(right)+'</g>';
+if(f==='sparkle'||f==='heart')return '<g class="eyes">'+arc(left,true)+arc(right,true)+'</g>';
+if(f==='sleepy'||f==='sad')return '<g class="eyes">'+arc(left,false)+arc(right,false)+(f==='sad'?'<path d="M12,10 q-4,6 0,7 q4,-1 0,-7" fill="#8CCBFF"/>':'')+'</g>';
+if(f==='wink')return '<g class="eyes">'+eye(left)+arc(right,true)+'</g>';
+return '<g class="eyes blink">'+eye(left)+eye(right)+'</g>';
+}
 function mouthSVG(f){
 var D='#3A2A2E';
 if(f==='sparkle')return '<path d="M-6,14 Q0,29 6,14Z" fill="#C0394E" stroke="'+D+'" stroke-width="2" stroke-linejoin="round"/><path d="M-3,21 Q0,25 3,21Z" fill="#FF8FA3"/>';
+if(f==='focus')return '<path d="M1,18 Q5,20 8,17" fill="none" stroke="'+D+'" stroke-width="1.4" stroke-linecap="round"/>';
 if(f==='sad')return '<path d="M-5,21 Q0,14 5,21" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>';
 if(f==='sleepy')return '<ellipse cx="0" cy="18" rx="3" ry="2.4" fill="#C0394E" opacity=".85"/>';
 if(f==='wink'||f==='heart')return '<path d="M-6,14 Q0,24 6,14" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>';
-return '<path d="M-4.5,16 Q0,21 4.5,16" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>'}
+return '<path d="M-2,16 Q3,21 8,16" fill="none" stroke="'+D+'" stroke-width="1.8" stroke-linecap="round"/>'}
 function handSVG(h,x,y){
 var o='stroke="'+STK+'" stroke-width="2" stroke-linejoin="round"';
 if(h==='book')return '<g transform="translate('+x+','+y+')"><rect x="-13" y="-12" width="26" height="22" rx="3" fill="#FFD0A8" '+o+'/><path d="M0,-12 L0,10" '+o+'/><path d="M-9,-6 L-3,-6 M-9,0 L-3,0 M3,-6 L9,-6 M3,0 L9,0" stroke="#B98055" stroke-width="1.6"/></g>';
@@ -70,8 +78,8 @@ return ''}
 function charSVG(L,o,cls){
 o=o||{};var s=Math.max(0,Math.min(1,o.s||0)),pose=o.pose||'idle',face=o.face||'smile',g=o.g||'m';
 var skin=mmc('skin',L.skin),hc=mmc('hairColor',L.hairColor),oc=L.color?mmc('color',L.color):(g==='f'?'#FFB7C5':'#9AD0F5');
-var botc=g==='f'?shade(oc,.9):'#8EA3D8';
-var R=34-5*s,k=R/40,legH=26+14*s,bodyH=36+14*s,feet=169,legTop=feet-legH,bodyBot=legTop+4,bodyTop=bodyBot-bodyH,cy=bodyTop-R*.70;
+var botc=g==='f'?shade(oc,.80):'#747FA0';
+var R=31-3*s,k=R/40,legH=29+16*s,bodyH=39+12*s,feet=169,legTop=feet-legH,bodyBot=legTop+4,bodyTop=bodyBot-bodyH,cy=bodyTop-R*.75;
 var st='stroke="'+STK+'" stroke-width="1.6" stroke-linejoin="round"';
 var id='paper-'+(++CHAR_PAINT_ID);
 var filters='<defs>'+paintGradient(id+'-skin',skin,.88)+paintGradient(id+'-hair',hc,.73)+
@@ -85,11 +93,12 @@ var h='<svg class="chr '+(cls||'')+'" viewBox="0 0 120 180" xmlns="http://www.w3
 h+=filters+'<ellipse cx="60" cy="'+(feet+1)+'" rx="24" ry="4.5" fill="rgba(90,60,70,.18)"/><g filter="url(#'+id+'-grain)">';
 h+='<g transform="translate(60,'+cy+') scale('+k+')">'+hairBack(L.hair,hc)+'</g>';
 /* 다리·신발 */
-h+='<rect x="47" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/><rect x="63" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/>';
-var shoe=g==='f'?'#F4A6B8':'#8FA8E0';
-h+='<ellipse cx="50" cy="'+(feet-4)+'" rx="8.8" ry="5.2" fill="'+shoe+'" '+st+'/><ellipse cx="70" cy="'+(feet-4)+'" rx="8.8" ry="5.2" fill="'+shoe+'" '+st+'/>';
+h+='<g class="student-legs"><rect x="47" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/><rect x="63" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/>';
+var shoe=g==='f'?'#B87675':'#9E725A';
+h+='<path d="M45,'+(feet-10)+' h11 l5,7 q-2,4 -16,3 q-5,-3 0,-10Z M64,'+(feet-11)+' h11 l6,6 q-1,5 -16,4 q-5,-2 -1,-10Z" fill="'+shoe+'" '+st+'/>'+
+'<path d="M45,'+(feet-3)+' h13 m7,-1 h13" stroke="#FAE3CD" stroke-width="1.5" fill="none"/></g>';
 /* 몸통 */
-var bw=39,bx=60-bw/2,sy=bodyTop+9;
+var bw=37,bx=60-bw/2,sy=bodyTop+9;
 var armL='<g class="arm aL" style="transform-origin:'+(bx+3)+'px '+sy+'px"><rect x="'+(bx-7)+'" y="'+(sy-3)+'" width="11" height="'+(16+12*s)+'" rx="5.5" fill="'+oc+'" '+st+'/><circle cx="'+(bx-1.5)+'" cy="'+(sy+13+12*s)+'" r="5.6" fill="'+skin+'" '+st+'/></g>';
 var armR='<g class="arm aR" style="transform-origin:'+(bx+bw-3)+'px '+sy+'px"><rect x="'+(bx+bw-4)+'" y="'+(sy-3)+'" width="11" height="'+(16+12*s)+'" rx="5.5" fill="'+oc+'" '+st+'/><circle cx="'+(bx+bw+1.5)+'" cy="'+(sy+13+12*s)+'" r="5.6" fill="'+skin+'" '+st+'/></g>';
 h+=armL;
@@ -111,20 +120,26 @@ h+='<path d="M45,'+(bodyTop+3)+' Q60,'+(bodyTop+27)+' 75,'+(bodyTop+3)+' L69,'+(
 else if(s<0.55)h+='<path d="M60,'+(bodyTop+bodyH*0.3)+' l2.4,5 5.4,.7 -4,3.7 1,5.3 -4.8,-2.6 -4.8,2.6 1,-5.3 -4,-3.7 5.4,-.7Z" fill="#fff" opacity=".9"/>';
 else if(LVL<1)h+='<rect x="'+(bx+2)+'" y="'+(bodyTop+bodyH*0.32)+'" width="'+(bw-4)+'" height="5" fill="#fff" opacity=".7"/>';
 h+=armR;
-/* 머리 */
-h+='<g transform="translate(60,'+cy+') scale('+k+')">';
-h+='<circle cx="-40" cy="6" r="6.5" fill="'+skin+'" '+st+'/><circle cx="40" cy="6" r="6.5" fill="'+skin+'" '+st+'/>';
-h+='<path d="M-38,-4 Q-39,-34 0,-38 Q39,-34 38,-4 Q37,28 16,36 Q0,43 -16,36 Q-37,28 -38,-4Z" fill="'+skin+'" '+st+'/>';
-h+=eyesSVG(face)+'<ellipse cx="-26" cy="14" rx="7" ry="4.6" fill="#FF9DA8" opacity=".55"/><ellipse cx="26" cy="14" rx="7" ry="4.6" fill="#FF9DA8" opacity=".55"/>'+mouthSVG(face);
-h+=glassesSVG(L.glasses);
+/* 얼굴과 머리카락 */
+h+='<g class="student-head"><g transform="translate(60,'+cy+') scale('+k+')">';
+h+='<path d="M-35,1 q-12,-4 -10,7 q1,7 10,8 M33,2 q8,-4 7,4 q0,5 -6,7" fill="'+skin+'" '+st+'/>';
+h+='<path d="M-37,-4 C-39,-28 -27,-39 -4,-39 C21,-40 36,-28 37,-8 Q38,-2 36,8 L40,13 35,16 C31,29 22,36 7,38 C-15,40 -31,30 -35,12Z" fill="'+skin+'" '+st+'/>';
+h+='<path d="M-22,-3 q6,-3 11,-.4 M6,-4 q6,-2 10,0" fill="none" stroke="'+shade(hc,.72)+'" stroke-width="1.25" stroke-linecap="round"/>';
+h+=eyesSVG(face)+'<ellipse cx="-24" cy="13" rx="6" ry="3.3" fill="#E98787" opacity=".45"/><ellipse cx="25" cy="12" rx="5.5" ry="3.2" fill="#E98787" opacity=".43"/>'+
+'<path d="M2,7 l2,5 -2,.7" fill="none" stroke="#AA725E" stroke-width="1.15" stroke-linecap="round"/>'+mouthSVG(face);
 h+=hairFront(L.hair,hc);
-h+='<path d="M-29,-16 Q-21,-37 -5,-39 M-16,-22 Q-10,-35 1,-41 M6,-39 Q20,-37 30,-20 M18,-25 Q23,-29 29,-26" fill="none" stroke="'+shade(hc,1.26)+'" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
-
+h+=glassesSVG(L.glasses);
 h+=hatSVG(L.hat);
-if(face==='sleepy'&&pose==='rest')h+='';
-h+='</g>';
-var hy=bodyTop+bodyH*0.62;
-if(L.hand&&L.hand!=='none')h+=handSVG(L.hand,bx+bw+4,hy+2);
+h+='</g></g>';
+var hy=bodyTop+bodyH*.62;
+if(pose==='study'){
+h+='<g class="student-notebook" transform="translate(60,'+(hy+1)+')">'+
+'<path d="M0,0 Q-12,-8 -23,-6 L-19,12 Q-11,11 0,16 Q11,11 19,12 L23,-6 Q12,-8 0,0Z" fill="#CA7F6A" '+st+'/>'+
+'<path d="M0,-2 Q-11,-10 -21,-8 L-18,10 Q-9,9 0,14 Q9,9 18,10 L21,-8 Q10,-10 0,-2Z" fill="#FFF3D7" '+st+'/>'+
+'<path d="M0,-2 V13 M-16,-3 l10,3 m-9,2 8,2 M7,0 l8,-2 m-8,6 8,-2" stroke="#B9987F" stroke-width="1.1" fill="none"/>'+
+'<path class="turning-sheet" d="M0,-2 Q10,-10 21,-8 L18,10 Q9,9 0,14Z" fill="#FFFAEC" stroke="#BD9D86" stroke-width="1.1"/>'+
+'</g>';
+}else if(L.hand&&L.hand!=='none')h+=handSVG(L.hand,bx+bw+4,hy+2);
 h+='</g></svg>';
 return [[skin,'skin'],[hc,'hair'],[oc,'top'],[botc,'bottom']].reduce(function(markup,entry){
 return markup.split('fill="'+entry[0]+'"').join('fill="url(#'+id+'-'+entry[1]+')"');

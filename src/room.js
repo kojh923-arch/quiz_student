@@ -146,9 +146,9 @@ function stageLook(){
 var look=st.phase==='title'&&!R.custom?dfLook(sel.g):R.look;
 return Object.assign({outfit:'school'},look);
 }
-var FACEP={study:'smile',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
-var HANDP={study:'book',family:'bear'};
-var EMOP={study:'📖',cheer:'✨',sad:'💧',rest:'💤',play:'🎶',family:'💕',run:'💨'};
+var FACEP={study:'focus',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
+var HANDP={family:'bear'};
+var EMOP={rest:'💤',play:'🎶',family:'💕',run:'💨'};
 function bubbleOf(){
 var p=st.phase;
 if(p==='quiz')return '음… 생각해 보자!';
@@ -217,7 +217,7 @@ $('items').innerHTML=h;newPut=null}
 function growA(){if(st.phase==='title')return Math.min(.14,sel.gr*.045);var a=Math.min(1,(st.lv*12+st.qn)/35);return Math.min(1,a+(st.gr||0)*.02)}
 function drawMini(){
 var pose=poseOf(),L=stageLook(),g=st.phase==='title'?sel.g:st.g;
-var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=16+a*5;
+var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=18+a*5;
 if(L.hand==='none'&&HANDP[pose])L.hand=HANDP[pose];
 var el=$('mm');
 el.className='mmw p-'+(edit?'idle':pose)+(edit&&selId==='avatar'?' sel':'');
@@ -225,7 +225,7 @@ el.style.width=w+'%';el.style.left=R.avatar.x+'%';el.style.top=R.avatar.y+'%';el
 el.disabled=!edit;
 el.setAttribute('aria-pressed',String(edit&&selId==='avatar'));
 var emo=EMOP[pose]?'<span class="emo">'+EMOP[pose]+'</span>':'',bb=edit?'':bubbleOf();
-el.innerHTML='<span class="mmf"><span class="mms">'+charSVG(L,{face:FACEP[pose]||'smile',pose:pose,g:g,s:a,lv:lv})+'</span></span>'+emo+(bb?'<span class="bub">'+esc(bb)+'</span>':'')}
+el.innerHTML='<span class="mmf"><span class="mms">'+charSVG(L,{face:FACEP[pose]||'smile',pose:edit?'idle':pose,g:g,s:a,lv:lv})+'</span></span>'+emo+(bb?'<span class="bub">'+esc(bb)+'</span>':'')}
 var lastAmb=-1;
 function drawAmb(q){
 if(q===lastAmb)return;lastAmb=q;
@@ -247,40 +247,77 @@ sw.innerHTML=artImg('season/'+q);
 var EVM={e1:'class',a1:'newkid',a2:'stars',e2:'sun',e3:'race',e4:'cere',a3:'versus',a4:'family',a5:'class',a6:'letter',a7:'versus',a8:'letter',e5:'class',e6:'rain',e7:'talk',m1:'letter',m2:'talk',m3:'family',m4:'newkid',m5:'stars',m6:'night',e8:'talk',e9:'rain',e10:'stars',e11:'sun',fin:'night',burn:'rain'};
 var EVR=[[/떡볶이|생일|파티|간식/,'family'],[/운동|피구|체육|달리|축구/,'race'],[/비 오|비가|우산/,'rain'],[/야간|야자|밤|모의|입시/,'night'],[/여행|취미|게임/,'sun'],[/봉사|독서|대회|칭찬/,'stars'],[/면담|상담|따돌림|싸움|다툼/,'talk'],[/시험|퀴즈|평가|준비물|영어/,'class']];
 function motifOf(ev){var k=EVM[ev.id];if(k)return k;for(var i=0;i<EVR.length;i++)if(EVR[i][0].test(ev.title))return EVR[i][1];return 'sun'}
+var EVENT_ANIM={
+class:'dust',newkid:'arrival',race:'stride',sun:'petals',cere:'confetti',
+letter:'letter',family:'hearts',versus:'stride',night:'stars',talk:'dust',rain:'rain',stars:'confetti'
+};
+function sceneMotion(kind){
+var mark=kind==='hearts'?'♥':kind==='stars'||kind==='confetti'?'✦':'';
+var count=kind==='rain'?20:12;
+var h='<div class="event-motion motion-'+kind+'" aria-hidden="true">';
+if(kind==='letter')h+='<span class="event-envelope"><i></i></span>';
+if(kind==='arrival')h+='<span class="event-door-light"></span>';
+if(kind==='stride')h+='<span class="event-speed"></span>';
+for(var i=0;i<count;i++){
+var x=(i*37+7)%101,y=(i*23+11)%87;
+h+='<i class="scene-particle" style="--x:'+x+'%;--y:'+y+'%;--delay:-'+(i*.31)+'s;--dur:'+(2.8+i%4*.58)+'s;--size:'+(4+i%5*2)+'px;--tint:'+['#fff0bc','#fac0b3','#d7daaa','#eee5ff'][i%4]+'">'+mark+'</i>';
+}
+return h+'</div>';
+}
 function drawScene(){
-var el=$('scene'),key='',actor='',label='';
+var el=$('scene'),key='',actor='',label='',motion='',eventId='';
 if(!edit){
 if(st.phase==='title'){
 key='cover';
-actor=artImg('student/'+sel.g+'0');
+actor=charSVG(stageLook(),{g:sel.g,s:growA()});
 }else if(st.phase==='event'&&st.evt){
-key='event/'+motifOf(st.evt);
-label=st.evt.title;
-actor=charSVG(stageLook(),{face:'smile',pose:'idle',g:st.g,s:growA(),lv:Math.min(2,st.lv)});
+var motif=motifOf(st.evt);
+key='event/'+motif;eventId=st.evt.id;motion=EVENT_ANIM[motif];label=st.evt.title;
+actor=charSVG(stageLook(),{face:motion==='rain'?'sad':(motion==='confetti'?'sparkle':'smile'),g:st.g,s:growA(),lv:Math.min(2,st.lv)});
 }else if(st.phase==='lvup'){
-key='ending/graduation';
+key='ending/graduation';motion='confetti';
 label=LVN[st.lv-1]+' 졸업';
-actor=artImg('student/'+st.g+st.lv);
+actor=charSVG(stageLook(),{face:'sparkle',g:st.g,s:growA(),lv:Math.min(2,st.lv)});
 }else if(st.phase==='end'){
-key='ending/'+st.endKey;
+key='ending/'+st.endKey;motion=endingOf(st.endKey).ok?'confetti':'dust';
 }}
-var sceneId=key+':'+label+':'+sel.g;
+var sceneId=key+':'+eventId+':'+label+':'+sel.g;
 if(el.dataset.k===sceneId)return;
 el.dataset.k=sceneId;
-el.className=key?'on':'';
+el.className=key?'on'+(motion?' cinematic shot-'+motion:''):'';
 el.innerHTML=key?artImg(key,'scene-art')+
+(motion?sceneMotion(motion):'')+
 (actor?'<div class="scene-actor">'+actor+'</div>':'')+
 (label?'<div class="scene-title">'+esc(label)+'</div>':''):'';
 }
-var SGL={kor:['가','나','다','글','책','ㄱ','✎','문'],mat:['+','−','×','÷','7','3','=','π'],eng:['A','B','C','abc','ABC','Aa','✎','?'],sci:['⚛','🧪','🌍','🔬','✨','☀','🧲','🌱']};
+var SUBJECT_ANIM={
+kor:['가','글','문','책'],
+mat:['+','×','÷','△'],
+eng:['A','B','C','Aa'],
+sci:['⚛','✦','○','✧']
+};
 function drawStudy(){
-var el=$('studyfx');if(!el)return;
-var on=(st.phase==='quiz'||st.phase==='quizres')&&st.quiz&&!edit,k=on?st.quiz.k:'';
-if(el.dataset.k===k)return;el.dataset.k=k;
-if(!on){el.className='';el.innerHTML='';return}
-var g=SGL[k]||SGL.kor,h='<div class="halo"></div>',i;
-for(i=0;i<10;i++)h+='<i style="left:'+(6+i*9.5)+'%;animation-duration:'+(5+(i%4)*1.4)+'s;animation-delay:-'+(i*.9)+'s;font-size:'+(15+(i%3)*5)+'px">'+g[i%g.length]+'</i>';
-el.className='on s-'+k;el.innerHTML=h}
+var el=$('studyfx');
+var active=(st.phase==='quiz'||st.phase==='quizres')&&st.quiz&&!edit;
+var key=active?[st.quiz.k,st.phase,st.qctx.i,st.qTot,st.turn].join(':'):'';
+if(el.dataset.k===key)return;
+el.dataset.k=key;
+if(!active){el.className='';el.innerHTML='';return}
+var subject=st.quiz.k,feedback=st.phase==='quizres',hit=feedback&&st.qres.ok;
+el.className='on s-'+subject+(feedback?(hit?' study-hit':' study-miss'):' study-open');
+el.style.setProperty('--card-x',R.avatar.x>=50?'25%':'75%');
+el.style.setProperty('--avatar-x',R.avatar.x+'%');
+el.style.setProperty('--avatar-y',R.avatar.y+'%');
+var burst='';
+for(var i=0;i<8;i++){
+var a=i*Math.PI/4;
+burst+='<i style="--dx:'+Math.round(Math.cos(a)*55)+'px;--dy:'+Math.round(Math.sin(a)*46)+'px;--delay:'+(i%3*.055)+'s">✦</i>';
+}
+var glyphs=SUBJECT_ANIM[subject].map(function(g,i){return '<i style="--step:'+i+'">'+g+'</i>'}).join('');
+el.innerHTML='<div class="study-aura"></div><div class="study-card">'+
+artImg('subject/'+subject,'study-picture')+'<div class="study-glyphs">'+glyphs+'</div></div>'+
+(feedback?'<div class="study-result"><b>'+(hit?'✓':'↺')+'</b>'+(hit?burst:'')+'</div>':'');
+}
 function drawRoom(){
 var rm=$('room');rm.style.setProperty('--wall',R.wall);rm.style.setProperty('--floor',R.floor);
 rm.classList.toggle('editing',!!edit);
