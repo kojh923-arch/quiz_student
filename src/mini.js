@@ -8,6 +8,7 @@ cap:{ico:'🎓',name:'학사모 던지기',how:'움직이는 표시가 초록 �
 star:{ico:'🌟',name:'별 모으기',how:'떨어지는 ⭐을 터치해 모으세요. ☁️ 구름은 건드리면 안 돼요! (12초)',rw:{men:[1,3,5],str:[0,-3,-6]}},
 snack:{ico:'🍗',name:'간식 타임',how:'맛있는 간식을 터치하세요. 🌶️ 매운 건 피해요! (12초)',rw:{str:[-1,-4,-7],fri:[0,1,2],par:[0,1,1]}},
 card:{ico:'🃏',name:'짝 맞추기 카드',how:'같은 그림 두 장을 찾아 모두 뒤집으세요. 적게 뒤집을수록 별이 많아요!',rw:{sci:[1,2,4],kor:[0,1,2],men:[0,1,1]}}};
+var MGI={run:'flag',spell:'pencil',vocab:'book',calc:'calc',cap:'cap',star:'star',snack:'drum',card:'planet'};
 var MG_MAP={e3:'run',r_sports:'run',a3:'spell',r_english:'vocab',a7:'calc',r_exam1:'calc',r_mock:'calc',e4:'cap',e9:'star',fin:'star',r_allnight:'star',r_snack:'snack',a4:'snack',r_cheer:'snack',r_read:'card',r_hobby:'card',e5:'card',r_trip:'card'};
 var MG_BREAK=['snack','card','star'];
 var mgCur=null,mgTimers=[],mgRaf=0,mgDone=null;
@@ -16,10 +17,10 @@ function mgLog(id){return st.f['mgs_'+id]}
 function mgClear(){mgTimers.forEach(function(t){clearTimeout(t);clearInterval(t)});mgTimers=[];if(mgRaf)cancelAnimationFrame(mgRaf);mgRaf=0}
 function mgT(fn,ms){var t=setTimeout(fn,ms);mgTimers.push(t);return t}
 function mgI(fn,ms){var t=setInterval(fn,ms);mgTimers.push(t);return t}
-function mgStarsHtml(n){var s='';for(var i=0;i<3;i++)s+='<i class="'+(i<n?'on':'')+'">⭐</i>';return '<div class="mg-stars">'+s+'</div>'}
+function mgStarsHtml(n){var s='';for(var i=0;i<3;i++)s+='<i class="'+(i<n?'on':'')+'">'+pxImg('star',44)+'</i>';return '<div class="mg-stars">'+s+'</div>'}
 function panelMini(ev,k){
 var g=MGD[k];
-return '<p class="tag ev">🎮 미니게임 도전!</p><h2>'+g.ico+' '+g.name+'</h2>'+paras(g.how)+'<p class="sub" style="font-size:13px">잘하면 능력치 보너스를 받아요. (건너뛰어도 괜찮아요)</p><div class="row"><button class="btn ghost" onclick="mgSkip()">건너뛰기</button><button class="btn main" onclick="mgPlay(\''+k+'\')">시작! ▶</button></div>'}
+return '<p class="tag ev">🎮 미니게임 도전!</p><h2 class="mg-h2">'+pxImg(MGI[k],36)+' '+g.name+'</h2>'+paras(g.how)+'<p class="sub" style="font-size:13px">잘하면 능력치 보너스를 받아요. (건너뛰어도 괜찮아요)</p><div class="row"><button class="btn ghost" onclick="mgSkip()">건너뛰기</button><button class="btn main" onclick="mgPlay(\''+k+'\')">시작! ▶</button></div>'}
 function mgSkip(){sfx('tap');if(st.evt)st.f['mgs_'+st.evt.id]=-1;render()}
 function mgPlay(k){sfx('tap');mgCur={k:k,ev:st.evt?st.evt.id:'',brk:0};mgOpen(k)}
 function mgBreak(){
@@ -36,7 +37,7 @@ function mgOpen(k){
 mgClear();
 var o=document.getElementById('mg');if(o)o.remove();
 o=document.createElement('div');o.id='mg';
-o.innerHTML='<div class="mgw"><div class="mgh"><b>'+MGD[k].ico+' '+MGD[k].name+'</b><span id="mgs"></span><button class="mgx" onclick="mgQuit()">✕</button></div><div id="mgb"></div></div>';
+o.innerHTML='<div class="mgw"><div class="mgh"><b>'+pxImg(MGI[k],30)+' '+MGD[k].name+'</b><span id="mgs"></span><button class="mgx" onclick="mgQuit()">✕</button></div><div id="mgb"></div></div>';
 document.body.appendChild(o);
 mgCount(function(){MGG[k](document.getElementById('mgb'))})}
 function mgCount(go){
@@ -89,28 +90,28 @@ var set={};set[ans]=1;while(Object.keys(set).length<3){var w=ans+rnd(-9,9);if(w>
 var o=mgShuf(Object.keys(set).map(Number));rs.push({q:q,opts:o.map(String),ans:o.indexOf(ans)})}
 mgQuick(box,rs,6,[2,4,6])},
 run:function(box){
-var taps=0,t=80,rv=0,goal=46,rate=rnd(34,42)/80;
-box.innerHTML='<div class="mg-track"><div class="lane"><span>🏁</span><u id="mgp" class="runner">🏃</u></div><div class="lane"><span>🏁</span><u id="mgr" class="runner rv">🏃‍♀️</u></div></div><div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><button class="btn main mg-big" id="mgtap">달려! 🏃</button>';
+var taps=0,t=80,rv=0,goal=46,rate=rnd(34,42)/80,me=st.g==='f'?'girl':'boy',ri=st.g==='f'?'boy':'girl',fr=0;
+box.innerHTML='<div class="mg-track"><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgp" class="runner">'+pxImg(me+'A',40)+'</u></div><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgr" class="runner rv">'+pxImg(ri+'A',40)+'</u></div></div><div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><button class="btn main mg-big" id="mgtap">달려!</button>';
 var btn=document.getElementById('mgtap');
 btn.onpointerdown=function(e){e.preventDefault();taps++;sfx('up');upd()};
 btn.onclick=function(e){e.preventDefault()};
-function upd(){var p=Math.min(1,taps/goal),r=Math.min(1,rv/goal);document.getElementById('mgp').style.left=(p*84)+'%';document.getElementById('mgr').style.left=(r*84)+'%';mgSc(taps+'회')}
+function upd(){fr++;var p=Math.min(1,taps/goal),r=Math.min(1,rv/goal),a=document.querySelector('#mgp img'),b=document.querySelector('#mgr img');if(a)a.src=pxURL(me+(taps%2?'B':'A'));if(b)b.src=pxURL(ri+(fr%2?'B':'A'));document.getElementById('mgp').style.left=(p*84)+'%';document.getElementById('mgr').style.left=(r*84)+'%';mgSc(taps+'회')}
 mgI(function(){t--;rv+=rate*(0.7+Math.random()*0.7);document.getElementById('mgbar').style.width=(t/80*100)+'%';upd();
 if(t<=0||taps>=goal){var win=taps>=rv,s=taps>=goal*1.0?3:(taps>=goal*0.8?2:(taps>=goal*0.5?1:0));if(win&&s<2)s=2;mgFinish(s,(win?'하늘이를 앞질렀어요! ':'하늘이가 한 발 앞섰어요. ')+'연타 '+taps+'회')}},100)},
 cap:function(box){
 var n=0,sc=0,pos=0,dir=1,speed=0.9,capT;
-box.innerHTML='<div class="mg-q" id="mgn"></div><div class="mg-cap"><div class="zone"></div><i id="mgm">🎓</i></div><p class="mg-how" id="mgmsg">가운데 초록 칸에서 던져요!</p><button class="btn main mg-big" id="mgtap">던져! 🎓</button>';
+box.innerHTML='<div class="mg-q" id="mgn"></div><div class="mg-cap"><div class="zone"></div><i id="mgm">'+pxImg('cap',40)+'</i></div><p class="mg-how" id="mgmsg">가운데 초록 칸에서 던져요!</p><button class="btn main mg-big" id="mgtap">던져!</button>';
 var last=performance.now();
 function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;pos+=dir*speed*dt*(1+n*0.35);if(pos>=1){pos=1;dir=-1}if(pos<=0){pos=0;dir=1}document.getElementById('mgm').style.left=(pos*92)+'%';mgRaf=0}
 document.getElementById('mgn').textContent='1 / 3';
 capT=mgI(function(){loop(performance.now())},30);
 document.getElementById('mgtap').onpointerdown=function(e){e.preventDefault();var d=Math.abs(pos-0.5),p=d<0.08?2:(d<0.2?1:0);sc+=p;n++;sfx(p?'ok':'no');document.getElementById('mgmsg').textContent=['아쉬워요… 빗나갔어요','좋아요! 높이 날았어요','완벽! 하늘 끝까지!'][p];mgSc('⭐ '+sc);
 if(n>=3){clearInterval(capT);mgT(function(){mgFinish(sc>=5?3:(sc>=3?2:(sc>=1?1:0)),'세 번 던져 '+sc+'점')},700)}else document.getElementById('mgn').textContent=(n+1)+' / 3'}},
-star:function(box){mgCatch(box,['⭐','🌟','✨'],['☁️'],12,[5,9,13],'별')},
-snack:function(box){mgCatch(box,['🍗','🍙','🍎','🍪'],['🌶️'],12,[5,9,13],'간식')},
+star:function(box){mgCatch(box,['star'],['cloud'],12,[5,9,13],'별')},
+snack:function(box){mgCatch(box,['drum','rice','apple','cookie'],['chili'],12,[5,9,13],'간식')},
 card:function(box){
-var em=['🌱','🌈','🔬','🌍','🪐','🧲'],cards=mgShuf(em.concat(em)),open=[],found=0,moves=0,lock=false,t=45;
-box.innerHTML='<div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><div class="mg-cards">'+cards.map(function(c,i){return '<button class="mgc" data-i="'+i+'"><b>?</b><span>'+c+'</span></button>'}).join('')+'</div>';
+var em=['plant','rainbow','flask','earth','planet','magnet'],cards=mgShuf(em.concat(em)),open=[],found=0,moves=0,lock=false,t=45;
+box.innerHTML='<div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><div class="mg-cards">'+cards.map(function(c,i){return '<button class="mgc" data-i="'+i+'"><b>?</b><span>'+pxImg(c,44)+'</span></button>'}).join('')+'</div>';
 var els=box.querySelectorAll('.mgc');
 els.forEach(function(el){el.onclick=function(){if(lock||el.classList.contains('up')||el.classList.contains('fd'))return;el.classList.add('up');sfx('tap');open.push(+el.dataset.i);
 if(open.length===2){moves++;mgSc('뒤집기 '+moves);lock=true;var a=open[0],b=open[1];open=[];
@@ -123,7 +124,7 @@ function mgCatch(box,good,bad,sec,th,noun){
 var score=0,items=[],t=sec,last=performance.now(),acc=0,over=false;
 box.innerHTML='<div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><div class="mg-area" id="mga"></div>';
 var area=document.getElementById('mga');
-function spawn(){var isBad=Math.random()<0.25,e=isBad?bad[0]:good[rnd(0,good.length-1)],el=document.createElement('i');el.textContent=e;el.className='mgi'+(isBad?' bd':'');var x=rnd(4,82);el.style.left=x+'%';el.style.top='-12%';area.appendChild(el);
+function spawn(){var isBad=Math.random()<0.25,e=isBad?bad[0]:good[rnd(0,good.length-1)],el=document.createElement('i');el.innerHTML=pxImg(e,46);el.className='mgi'+(isBad?' bd':'');var x=rnd(4,82);el.style.left=x+'%';el.style.top='-12%';area.appendChild(el);
 var it={el:el,y:-12,v:rnd(32,52)/100,bad:isBad,dead:false};items.push(it);
 el.onpointerdown=function(ev){ev.preventDefault();if(it.dead||over)return;it.dead=true;el.classList.add('pop');if(it.bad){score=Math.max(0,score-1);sfx('no')}else{score++;sfx('ok')}mgSc('+'+score);mgT(function(){el.remove()},250)}}
 function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;if(over)return;t-=dt;acc+=dt;
@@ -151,6 +152,14 @@ var css='#mg{position:fixed;inset:0;z-index:3000;background:rgba(60,40,90,.55);d
 '.mg-area{position:relative;height:290px;background:linear-gradient(180deg,#FFF0F7,#E9F5FF);border:3px solid #D9C3EA;border-radius:12px;overflow:hidden;touch-action:manipulation}.mgi{position:absolute;font-style:normal;font-size:38px;cursor:pointer;line-height:1;padding:4px;transition:transform .2s,opacity .2s}.mgi.pop{transform:scale(1.8);opacity:0}'+
 '.mg-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mgc{aspect-ratio:1;border:3px solid #7B5E9C;border-radius:10px;background:#FFD9E8;font-size:30px;cursor:pointer;position:relative;padding:0;transition:transform .15s}.mgc span{display:none}.mgc.up{background:#fff}.mgc.up b{display:none}.mgc.up span{display:inline}.mgc.fd{background:#D9F6E3;border-color:#3FAE76;opacity:.85}.mgc b{color:#C2457A;font-size:26px}'+
 '.mg-res{text-align:center;display:grid;gap:10px;padding:6px 0}.mg-res h3{margin:0;font-size:26px;color:#C2457A}.mg-res p{margin:0;color:#6B5480}'+
-'.mg-stars{font-size:46px}.mg-stars i{font-style:normal;filter:grayscale(1) opacity(.3);display:inline-block}.mg-stars i.on{filter:none;animation:mgstar .6s ease-out both}.mg-stars i.on:nth-child(2){animation-delay:.2s}.mg-stars i.on:nth-child(3){animation-delay:.4s}@keyframes mgstar{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4) rotate(10deg)}100%{transform:scale(1)}}'+
+'.mg-stars{font-size:46px}.mg-stars i{font-style:normal;filter:grayscale(1) opacity(.3);display:inline-block}.mg-stars i.on{filter:none;animation:mgstar .5s ease-out}@keyframes mgstar{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4) rotate(10deg)}100%{transform:scale(1)}}'+
 '@media (prefers-reduced-motion:reduce){.mg-cd,.mg-stars i.on{animation:none}}';
+css+='.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:middle}.mg-h2{display:flex;align-items:center;gap:8px}'+
+'#mg .mgw{border-radius:0;box-shadow:0 0 0 4px #7B5E9C,0 10px 0 4px #5C3E7E,0 24px 40px rgba(0,0,0,.3);border:4px solid #fff}'+
+'#mg .btn{border-radius:0}#mg .mgx{border-radius:0}'+
+'.mg-area,.mg-qt,.mg-cap,.lane,.mgc,.mg-bar,.mgh span{border-radius:0}'+
+'.mg-area{background:repeating-conic-gradient(#FFF0F7 0 25%,#EAF4FF 0 50%) 0 0/32px 32px}'+
+'.mg-stars i{display:inline-block}.mg-stars i.on{filter:none}.mg-stars i:not(.on){filter:grayscale(1) brightness(1.4) opacity(.35)}'+
+'.mgc{background:repeating-conic-gradient(#FF9EC0 0 25%,#FFC4D8 0 50%) 0 0/12px 12px}.mgc.up{background:#fff}.mgc b{background:#fff;color:#C2457A;padding:0 8px;border:3px solid #7B5E9C}.mgc span{line-height:0}'+
+'.runner{display:flex}.mg-cap i{display:flex;top:8px}.mgi{line-height:0}';
 var s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();
