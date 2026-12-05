@@ -1,0 +1,106 @@
+/* ---------- 파스텔 SVG 캐릭터 (카카오프렌즈풍: 둥글고 큰 머리, 큰 눈, 볼터치) ---------- */
+var STK='#6B4A4A';
+var MMO={
+hair:[['spiky','삐죽 머리'],['short','단정 머리'],['bob','단발'],['twin','양갈래'],['bun','똥머리'],['long','긴 머리']],
+hairColor:[['brown','갈색','#8A5A3C'],['black','검정','#3A3340'],['chestnut','밤색','#B8693A'],['blonde','금발','#F2C86A'],['pink','분홍','#F29BBB'],['sky','하늘','#7FB6EA']],
+skin:[['light','밝은 피부','#FFE2CC'],['tan','보통 피부','#F6CBA6'],['brown','구릿빛 피부','#D9A27A']],
+color:[['sky','하늘색','#9AD0F5'],['pink','분홍색','#FFB7C5'],['mint','민트색','#A8E6CF'],['lemon','레몬색','#FFE29A'],['lavender','라벤더','#CDB8F0'],['peach','복숭아색','#FFC9A3'],['coral','산호색','#FF9E9E'],['white','흰색','#FFFFFF']],
+hat:[['none','없음'],['ribbon','리본'],['cap','야구모자'],['crown','왕관'],['wizard','마법사 모자'],['bear','곰돌이 귀'],['cat','고양이 귀'],['headphone','헤드폰'],['leaf','새싹'],['beanie','털모자']],
+glasses:[['none','없음'],['round','동그란 안경'],['heart','하트 선글라스']],
+hand:[['none','없음'],['book','책'],['balloon','풍선'],['flower','꽃'],['bear','곰인형']]};
+function mmc(g,k){var a=MMO[g].filter(function(o){return o[0]===k})[0];return a?a[2]:'#fff'}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function hairBack(style,c){
+var s='fill="'+c+'" stroke="'+STK+'" stroke-width="2.2" stroke-linejoin="round"';
+if(style==='bob')return '<path d="M-45,4 Q-47,-42 0,-45 Q47,-42 45,4 Q45,34 36,41 L-36,41 Q-45,34 -45,4Z" '+s+'/>';
+if(style==='long')return '<path d="M-44,0 Q-47,-42 0,-45 Q47,-42 44,0 L49,62 Q0,74 -49,62Z" '+s+'/>';
+if(style==='twin')return '<circle cx="-49" cy="2" r="14" '+s+'/><circle cx="49" cy="2" r="14" '+s+'/><rect x="-55" y="-8" width="12" height="7" rx="3" fill="#FF8FB1" stroke="'+STK+'" stroke-width="1.6"/><rect x="43" y="-8" width="12" height="7" rx="3" fill="#FF8FB1" stroke="'+STK+'" stroke-width="1.6"/>';
+if(style==='bun')return '<circle cx="0" cy="-50" r="15" '+s+'/>';
+return ''}
+function hairFront(style,c){
+var s='fill="'+c+'" stroke="'+STK+'" stroke-width="2.2" stroke-linejoin="round"';
+var base='<path d="M-42,-2 Q-46,-46 0,-46 Q46,-46 42,-2 Q38,-22 24,-25 Q12,-13 0,-27 Q-12,-13 -24,-25 Q-38,-22 -42,-2Z" '+s+'/>';
+if(style==='spiky')base='<path d="M-42,-2 Q-48,-34 -34,-44 L-26,-54 L-16,-45 L-6,-58 L4,-46 L14,-56 L22,-44 L34,-50 Q48,-34 42,-2 Q38,-22 24,-25 Q12,-13 0,-27 Q-12,-13 -24,-25 Q-38,-22 -42,-2Z" '+s+'/>';
+if(style==='bob'||style==='long')base='<path d="M-44,6 Q-48,-47 0,-47 Q48,-47 44,6 Q40,-18 26,-24 Q8,-30 0,-20 Q-8,-30 -26,-24 Q-40,-18 -44,6Z" '+s+'/>';
+return base}
+function hatSVG(h){
+var o='stroke="'+STK+'" stroke-width="2" stroke-linejoin="round"';
+if(h==='ribbon')return '<g transform="translate(26,-34)"><path d="M0,0 L-14,-9 L-14,9Z M0,0 L14,-9 L14,9Z" fill="#FF8FB1" '+o+'/><circle r="4.5" fill="#FF6B97" '+o+'/></g>';
+if(h==='cap')return '<path d="M-41,-12 Q-42,-48 0,-48 Q42,-48 41,-12 Q0,-24 -41,-12Z" fill="#FF8A80" '+o+'/><path d="M-6,-17 L52,-12 Q56,-6 48,-4 L-8,-10Z" fill="#E8665D" '+o+'/><circle cx="0" cy="-48" r="3" fill="#fff" '+o+'/>';
+if(h==='crown')return '<path d="M-22,-40 L-24,-62 L-11,-52 L0,-68 L11,-52 L24,-62 L22,-40Z" fill="#FFD84A" '+o+'/><circle cx="0" cy="-58" r="3" fill="#FF6B97"/>';
+if(h==='wizard')return '<path d="M-38,-30 L0,-84 L38,-30 Q0,-20 -38,-30Z" fill="#9C8CE8" '+o+'/><path d="M-40,-30 Q0,-18 40,-30" fill="none" stroke="#FFD84A" stroke-width="5"/><circle cx="8" cy="-52" r="3.5" fill="#FFD84A"/>';
+if(h==='bear')return '<circle cx="-30" cy="-36" r="11" fill="#B98055" '+o+'/><circle cx="-30" cy="-36" r="5" fill="#E8B796"/><circle cx="30" cy="-36" r="11" fill="#B98055" '+o+'/><circle cx="30" cy="-36" r="5" fill="#E8B796"/>';
+if(h==='cat')return '<path d="M-38,-26 L-34,-58 L-14,-42Z" fill="#FFB7C5" '+o+'/><path d="M38,-26 L34,-58 L14,-42Z" fill="#FFB7C5" '+o+'/>';
+if(h==='headphone')return '<path d="M-44,2 Q-46,-52 0,-52 Q46,-52 44,2" fill="none" stroke="#7D8FCF" stroke-width="6" stroke-linecap="round"/><rect x="-52" y="-6" width="14" height="22" rx="6" fill="#FF8FB1" '+o+'/><rect x="38" y="-6" width="14" height="22" rx="6" fill="#FF8FB1" '+o+'/>';
+if(h==='leaf')return '<path d="M0,-44 Q-14,-56 -16,-68 Q-2,-66 0,-44Z" fill="#7BD88F" '+o+'/><path d="M0,-44 Q14,-56 16,-68 Q2,-66 0,-44Z" fill="#9BE8A6" '+o+'/>';
+if(h==='beanie')return '<path d="M-41,-14 Q-42,-50 0,-50 Q42,-50 41,-14Z" fill="#FFB38A" '+o+'/><rect x="-43" y="-20" width="86" height="12" rx="6" fill="#FF9A6B" '+o+'/><circle cx="0" cy="-54" r="7" fill="#fff" '+o+'/>';
+return ''}
+function glassesSVG(g){
+if(g==='round')return '<g fill="rgba(255,255,255,.25)" stroke="#5A4A5A" stroke-width="2.4"><circle cx="-14" cy="5" r="10.5"/><circle cx="14" cy="5" r="10.5"/><path d="M-3.5,5 L3.5,5" fill="none"/></g>';
+if(g==='heart')return '<g fill="#FF8FB1" stroke="#6B4A4A" stroke-width="1.8"><path d="M-14,16 C-30,4 -22,-6 -14,2 C-6,-6 2,4 -14,16Z"/><path d="M14,16 C-2,4 6,-6 14,2 C22,-6 30,4 14,16Z"/></g>';
+return ''}
+function eyesSVG(f){
+var D='#3A2A2E',L=-14,Rr=14,e=function(x){return '<ellipse cx="'+x+'" cy="5" rx="4.3" ry="5.6" fill="'+D+'"/><circle cx="'+(x-1.4)+'" cy="2.6" r="1.7" fill="#fff"/><circle cx="'+(x+1.6)+'" cy="7" r=".9" fill="#fff"/>'};
+var arc=function(x,up){return '<path d="M'+(x-5)+','+(up?8:3)+' Q'+x+','+(up?-1:11)+' '+(x+5)+','+(up?8:3)+'" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'};
+var heart=function(x){return '<path d="M'+x+',11 C'+(x-12)+',2 '+(x-6)+',-4 '+x+',2 C'+(x+6)+',-4 '+(x+12)+',2 '+x+',11Z" fill="#FF6B97"/>'};
+if(f==='sparkle')return '<g class="eyes">'+arc(L,1)+arc(Rr,1)+'</g>';
+if(f==='sleepy'||f==='sad')return '<g class="eyes">'+arc(L,0)+arc(Rr,0)+(f==='sad'?'<path d="M-17,13 Q-19,18 -16,19 Q-13,18 -17,13Z" fill="#8CCBFF"/>':'')+'</g>';
+if(f==='wink')return '<g class="eyes">'+e(L)+arc(Rr,1)+'</g>';
+if(f==='heart')return '<g class="eyes">'+heart(L)+heart(Rr)+'</g>';
+return '<g class="eyes blink">'+e(L)+e(Rr)+'</g>'}
+function mouthSVG(f){
+var D='#3A2A2E';
+if(f==='sparkle')return '<path d="M-6,14 Q0,29 6,14Z" fill="#C0394E" stroke="'+D+'" stroke-width="2" stroke-linejoin="round"/><path d="M-3,21 Q0,25 3,21Z" fill="#FF8FA3"/>';
+if(f==='sad')return '<path d="M-5,21 Q0,14 5,21" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>';
+if(f==='sleepy')return '<ellipse cx="0" cy="18" rx="3" ry="2.4" fill="#C0394E" opacity=".85"/>';
+if(f==='wink'||f==='heart')return '<path d="M-6,14 Q0,24 6,14" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>';
+return '<path d="M-4.5,16 Q0,21 4.5,16" fill="none" stroke="'+D+'" stroke-width="2.6" stroke-linecap="round"/>'}
+function handSVG(h,x,y){
+var o='stroke="'+STK+'" stroke-width="2" stroke-linejoin="round"';
+if(h==='book')return '<g transform="translate('+x+','+y+')"><rect x="-13" y="-12" width="26" height="22" rx="3" fill="#FFD0A8" '+o+'/><path d="M0,-12 L0,10" '+o+'/><path d="M-9,-6 L-3,-6 M-9,0 L-3,0 M3,-6 L9,-6 M3,0 L9,0" stroke="#B98055" stroke-width="1.6"/></g>';
+if(h==='balloon')return '<g transform="translate('+x+','+y+')"><path d="M0,0 Q-4,-20 6,-34" fill="none" stroke="#8A7A8A" stroke-width="1.6"/><ellipse cx="6" cy="-46" rx="12" ry="14" fill="#FF8FB1" '+o+'/><circle cx="2" cy="-52" r="3" fill="#fff" opacity=".7"/></g>';
+if(h==='flower')return '<g transform="translate('+x+','+y+')"><path d="M0,0 L0,-18" stroke="#5BBE78" stroke-width="3" stroke-linecap="round"/><g fill="#FFB7C5" '+o+'><circle cx="0" cy="-27" r="6"/><circle cx="-7" cy="-22" r="6"/><circle cx="7" cy="-22" r="6"/><circle cx="-4" cy="-31" r="6"/><circle cx="4" cy="-31" r="6"/></g><circle cx="0" cy="-26" r="4" fill="#FFD84A"/></g>';
+if(h==='bear')return '<g transform="translate('+x+','+(y-6)+')"><circle cx="-8" cy="-9" r="5" fill="#B98055" '+o+'/><circle cx="8" cy="-9" r="5" fill="#B98055" '+o+'/><ellipse cx="0" cy="0" rx="12" ry="11" fill="#C99A70" '+o+'/><circle cx="-4" cy="-2" r="1.6" fill="#3A2A2E"/><circle cx="4" cy="-2" r="1.6" fill="#3A2A2E"/><ellipse cx="0" cy="3" rx="3.5" ry="2.6" fill="#F3D6BD"/></g>';
+return ''}
+/* L: {skin,hair,hairColor,color,hat,glasses,hand}, o: {face, pose, g(성별), s(성장 0~1)} */
+function charSVG(L,o,cls){
+o=o||{};var s=Math.max(0,Math.min(1,o.s||0)),pose=o.pose||'idle',face=o.face||'smile',g=o.g||'m';
+var skin=mmc('skin',L.skin),hc=mmc('hairColor',L.hairColor),oc=L.color?mmc('color',L.color):(g==='f'?'#FFB7C5':'#9AD0F5');
+var botc=g==='f'?shade(oc,.9):'#8EA3D8';
+var R=40-9*s,k=R/40,legH=12+24*s,bodyH=30+20*s,feet=168,legTop=feet-legH,bodyBot=legTop+4,bodyTop=bodyBot-bodyH,cy=bodyTop-R*0.76;
+var st='stroke="'+STK+'" stroke-width="2.2" stroke-linejoin="round"';
+var h='<svg class="chr '+(cls||'')+'" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+h+='<ellipse cx="60" cy="'+(feet+1)+'" rx="30" ry="6" fill="rgba(90,60,70,.16)"/>';
+h+='<g transform="translate(60,'+cy+') scale('+k+')">'+hairBack(L.hair,hc)+'</g>';
+/* 다리·신발 */
+h+='<rect x="47" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/><rect x="63" y="'+legTop+'" width="10" height="'+(legH-5)+'" rx="5" fill="'+skin+'" '+st+'/>';
+var shoe=g==='f'?'#F4A6B8':'#8FA8E0';
+h+='<ellipse cx="50" cy="'+(feet-4)+'" rx="10.5" ry="5.8" fill="'+shoe+'" '+st+'/><ellipse cx="70" cy="'+(feet-4)+'" rx="10.5" ry="5.8" fill="'+shoe+'" '+st+'/>';
+/* 몸통 */
+var bw=44,bx=60-bw/2,sy=bodyTop+7;
+var armL='<g class="arm aL" style="transform-origin:'+(bx+3)+'px '+sy+'px"><rect x="'+(bx-7)+'" y="'+(sy-3)+'" width="11" height="'+(16+12*s)+'" rx="5.5" fill="'+oc+'" '+st+'/><circle cx="'+(bx-1.5)+'" cy="'+(sy+13+12*s)+'" r="5.6" fill="'+skin+'" '+st+'/></g>';
+var armR='<g class="arm aR" style="transform-origin:'+(bx+bw-3)+'px '+sy+'px"><rect x="'+(bx+bw-4)+'" y="'+(sy-3)+'" width="11" height="'+(16+12*s)+'" rx="5.5" fill="'+oc+'" '+st+'/><circle cx="'+(bx+bw+1.5)+'" cy="'+(sy+13+12*s)+'" r="5.6" fill="'+skin+'" '+st+'/></g>';
+h+=armL;
+if(g==='f')h+='<path d="M'+(bx+2)+','+(bodyBot-bodyH*0.45)+' L'+(bx-7)+','+(bodyBot+3)+' Q60,'+(bodyBot+9)+' '+(bx+bw+7)+','+(bodyBot+3)+' L'+(bx+bw-2)+','+(bodyBot-bodyH*0.45)+'Z" fill="'+botc+'" '+st+'/>';
+else h+='<rect x="'+(bx+1)+'" y="'+(bodyBot-bodyH*0.5)+'" width="'+(bw-2)+'" height="'+(bodyH*0.5+2)+'" rx="8" fill="'+botc+'" '+st+'/>';
+h+='<rect x="'+bx+'" y="'+bodyTop+'" width="'+bw+'" height="'+(bodyH*0.66)+'" rx="17" fill="'+oc+'" '+st+'/>';
+h+='<path d="M52,'+(bodyTop+1)+' Q60,'+(bodyTop+9)+' 68,'+(bodyTop+1)+'" fill="#fff" '+st+' stroke-width="1.8"/>';
+var LVL=o.lv||0;
+if(LVL>=1){var tc=g==='f'?'#E8607F':'#4A6FD0';h+='<path d="M52,'+(bodyTop+1)+' L60,'+(bodyTop+10)+' L68,'+(bodyTop+1)+'" fill="#fff" '+st+' stroke-width="1.8"/>';if(g==='f')h+='<path d="M60,'+(bodyTop+9)+' l-6,4 3,5 3,-3 3,3 3,-5Z" fill="'+tc+'" '+st+' stroke-width="1.4"/>';else h+='<path d="M58,'+(bodyTop+9)+' h4 l1.5,12 -3.5,3 -3.5,-3Z" fill="'+tc+'" '+st+' stroke-width="1.4"/>';if(LVL>=2)h+='<path d="M'+(bx+2)+','+(bodyTop+12)+' L'+(bx+2)+','+(bodyTop+bodyH*0.62)+' M'+(bx+bw-2)+','+(bodyTop+12)+' L'+(bx+bw-2)+','+(bodyTop+bodyH*0.62)+'" stroke="'+STK+'" stroke-width="1.4" opacity=".5" fill="none"/>'}
+else if(s<0.55)h+='<path d="M60,'+(bodyTop+bodyH*0.3)+' l2.4,5 5.4,.7 -4,3.7 1,5.3 -4.8,-2.6 -4.8,2.6 1,-5.3 -4,-3.7 5.4,-.7Z" fill="#fff" opacity=".9"/>';
+else if(LVL<1)h+='<rect x="'+(bx+2)+'" y="'+(bodyTop+bodyH*0.32)+'" width="'+(bw-4)+'" height="5" fill="#fff" opacity=".7"/>';
+h+=armR;
+/* 머리 */
+h+='<g transform="translate(60,'+cy+') scale('+k+')">';
+h+='<circle cx="-40" cy="6" r="6.5" fill="'+skin+'" '+st+'/><circle cx="40" cy="6" r="6.5" fill="'+skin+'" '+st+'/>';
+h+='<circle cx="0" cy="0" r="40" fill="'+skin+'" '+st+'/>';
+h+=eyesSVG(face)+'<ellipse cx="-26" cy="14" rx="7" ry="4.6" fill="#FF9DA8" opacity=".55"/><ellipse cx="26" cy="14" rx="7" ry="4.6" fill="#FF9DA8" opacity=".55"/>'+mouthSVG(face);
+h+=glassesSVG(L.glasses);
+h+=hairFront(L.hair,hc);
+h+=hatSVG(L.hat);
+if(face==='sleepy'&&pose==='rest')h+='';
+h+='</g>';
+var hy=bodyTop+bodyH*0.62;
+if(L.hand&&L.hand!=='none')h+=handSVG(L.hand,bx+bw+4,hy+2);
+h+='</svg>';
+return h}
