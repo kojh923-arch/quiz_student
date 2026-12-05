@@ -133,26 +133,38 @@ button{font-family:inherit;color:inherit}
 
 /* ---- 내 방 ---- */
 .frame{line-height:1.4}
-.room{position:relative;aspect-ratio:875/708;overflow:hidden;container-type:inline-size;background:repeating-conic-gradient(#e9f5ff 0 25%,#dcefff 0 50%) 0 0/16px 16px;image-rendering:pixelated}
-.cy-wall,.cy-floor,.cy-lines{position:absolute;inset:0;pointer-events:none;z-index:0}
-.cy-wall{background:var(--wall)}
-.cy-wall-l{clip-path:polygon(6.25% 33%,50% 6%,50% 42.6%,6.25% 69%);filter:brightness(.93)}
-.cy-wall-r{clip-path:polygon(50% 6%,93.75% 33%,93.75% 69%,50% 42.6%)}
-.cy-wall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 6px,transparent 6px 14px)}
-.cy-floor{background:none;clip-path:polygon(50% 42%,93.75% 69%,50% 96%,6.25% 69%)}
-.cy-floor::before{content:"";position:absolute;left:50%;top:69%;width:66%;aspect-ratio:1;background:repeating-linear-gradient(0deg,rgba(90,55,25,.17) 0 2px,transparent 2px 24px),var(--floor);transform:translate(-50%,-50%) scaleY(.5) rotate(45deg)}
-.cy-lines{width:100%;height:100%;fill:none;stroke:#3b2f2f;stroke-width:2;stroke-linejoin:round}
-.cy-lines *{vector-effect:non-scaling-stroke}
-.swin{position:absolute;left:23%;top:33%;width:15%;height:22%;border:3px solid #3b2f2f;transform:skewY(-26.57deg);transform-origin:0 0;overflow:hidden;z-index:1;box-shadow:inset 0 0 0 3px #fff;background:linear-gradient(#cdeaff,#ffe1ec)}
-.swin::before,.swin::after{content:"";position:absolute;background:#fff;opacity:.9}
-.swin::before{left:50%;top:0;bottom:0;width:3px;margin-left:-1px}.swin::after{top:50%;left:0;right:0;height:3px}
-.swin.s1{background:linear-gradient(#8fd3ff,#d8f3ff)}.swin.s2{background:linear-gradient(#ffd9a8,#ffeccf)}.swin.s3{background:linear-gradient(#c9d8ee,#eef3fb)}
-.ri{position:absolute;image-rendering:auto;filter:drop-shadow(3px 3px 0 rgba(60,40,20,.18));user-select:none;-webkit-user-drag:none}
-.room.editing .ri{cursor:grab;touch-action:none;outline:2px dashed rgba(224,97,143,.55);outline-offset:-2px}
-.room.editing .ri.sel{outline:2px solid var(--rose);background:rgba(224,97,143,.12)}
+.room{position:relative;aspect-ratio:875/708;overflow:hidden;container-type:inline-size;isolation:isolate}
+.cy-wall,.cy-floor,.cy-lines,.room-grid{position:absolute;inset:0;pointer-events:none}
+.cy-wall{background:linear-gradient(145deg,rgba(255,255,255,.33),transparent 66%,rgba(111,75,64,.10)),var(--wall)}
+.cy-wall-l{clip-path:polygon(6.25% 33%,50% 6%,50% 42%,6.25% 69%);filter:brightness(.94)}
+.cy-wall-r{clip-path:polygon(50% 6%,93.75% 33%,93.75% 69%,50% 42%)}
+.cy-wall::after{content:"";position:absolute;inset:0}
+[data-wall-pattern="stripe"] .cy-wall::after{background:repeating-linear-gradient(90deg,#fff5 0 1.6cqw,transparent 1.6cqw 3.4cqw)}
+[data-wall-pattern="check"] .cy-wall::after{background:repeating-linear-gradient(90deg,#fff4 0 1.6cqw,transparent 1.6cqw 3.4cqw),repeating-linear-gradient(var(--wall-angle),#fff2 0 1.6cqw,transparent 1.6cqw 3.4cqw)}
+.cy-wall-l{--wall-angle:63.43deg}.cy-wall-r{--wall-angle:116.57deg}
+.cy-floor{background:var(--floor);clip-path:polygon(50% 42%,93.75% 69%,50% 96%,6.25% 69%)}
+.cy-floor::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(116.57deg,transparent 0 3.4cqw,#70402636 3.4cqw 3.6cqw,#fff4 3.6cqw 3.75cqw),repeating-linear-gradient(63.43deg,#fff0 0 12cqw,#6c49250d 12cqw 14cqw);opacity:.8}
+[data-floor-pattern="parquet"] .cy-floor::before{background:repeating-linear-gradient(116.57deg,transparent 0 5cqw,#70402625 5cqw 5.25cqw),repeating-linear-gradient(63.43deg,#fff3 0 5cqw,#70402620 5cqw 5.25cqw,#70402609 5.25cqw 10cqw)}
+.cy-lines,.room-grid{width:100%;height:100%;fill:none;stroke-linejoin:round}
+.cy-lines *,.room-grid *{vector-effect:non-scaling-stroke}
+.cy-lines .base-edge{stroke:#fff6;stroke-width:5;stroke-linecap:round}
+.room-grid{visibility:hidden;stroke:rgba(100,65,48,.26);stroke-width:1;stroke-dasharray:2.5 3}
+.room.editing .room-grid{visibility:visible}
+.swin{position:absolute;left:21%;top:35%;width:16%;height:21%;border:3px solid #FFF3DE;transform:skewY(-26.57deg);transform-origin:0 0;overflow:hidden;z-index:1;box-shadow:0 2px 5px #71544a45;background:#f8e6df;pointer-events:none}
+.swin::before,.swin::after{content:"";position:absolute;background:#fff3de;opacity:.96}
+.swin::before{left:50%;top:0;bottom:0;width:2px;margin-left:-1px}.swin::after{top:60%;left:0;right:0;height:2px}
+.ri{position:absolute;display:block;padding:0;border:0;background:none;opacity:1;user-select:none;transform:translate(-50%,-100%);pointer-events:none}
+.ri img{display:block;width:100%;height:auto;pointer-events:none;transform:scaleX(var(--turn));filter:drop-shadow(0 2px 1.5px #63463057)}
+.ri.wall-item,.ri.rug-item{transform:translate(-50%,-50%)}
+.ri.wall-item img{transform:skewY(var(--skew)) scaleX(var(--turn))}
+.ri.rug-item img{filter:drop-shadow(0 1px 1px #6346302b)}
+.room.editing :is(.ri,.mmw){pointer-events:auto;cursor:grab;touch-action:none}
+.room.editing :is(.ri,.mmw):active{cursor:grabbing}
+.room.editing .ri.sel img,.room.editing .mmw.sel .mms{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #b3506b)}
+.room.editing .mms{animation:none}
 .pin{animation:pin .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pin{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
-.mmw{position:absolute;transform:translate(-50%,-50%);z-index:720;aspect-ratio:3/5;pointer-events:none}
+.mmw{position:absolute;transform:translate(-50%,-94%);aspect-ratio:2/3;pointer-events:none;background:none;border:0;padding:0;display:block}
 .mmf{display:block;width:100%;height:100%;position:relative}
 .mms{position:relative;display:block;width:100%;transform-origin:50% 100%;filter:drop-shadow(3px 3px 0 rgba(60,40,20,.2))}
 .mms img{display:block;width:100%;height:auto;image-rendering:pixelated;pointer-events:none}
@@ -172,10 +184,10 @@ button{font-family:inherit;color:inherit}
 @keyframes hop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-12px) rotate(4deg)}}
 .p-family .mms{animation:sway 2s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(3deg) translateY(-2px)}}
-.p-run{animation:dash 1.5s linear infinite alternate}
+
 .p-run .mmf{animation:turn 3s steps(1) infinite}
 .p-run .mms{animation:jog .32s ease-in-out infinite alternate}
-@keyframes dash{from{left:36%}to{left:64%}}
+
 @keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
 @keyframes jog{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 .emo{position:absolute;left:78%;top:-2%;font-size:clamp(15px,6cqw,26px);line-height:1;animation:emo 1.5s ease-in-out infinite}
@@ -191,7 +203,7 @@ button{font-family:inherit;color:inherit}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:330px;overflow:auto;padding:2px}
 .cards.w{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fc,.wc{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #E3D1DC;border-radius:8px;padding:5px 3px 6px;cursor:pointer;position:relative;text-align:center;line-height:1.2}
-.fc img{width:100%;height:54px;object-fit:contain;image-rendering:pixelated}
+.fc img{width:100%;height:54px;object-fit:contain}
 .fc b,.wc b{font-family:var(--f-d);font-weight:400;font-size:12.5px}
 .fc small,.wc small{font-size:10.5px;color:var(--mute)}
 .fc.on,.wc.on{border-color:var(--rose);background:#FFE9F1}
@@ -222,13 +234,9 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 .gy.cur{background:#fff;color:var(--ink);box-shadow:0 0 0 2px #FF9CBA,0 4px 10px rgba(255,122,162,.3);animation:none}
 .gy.done{color:var(--ink)}
 .frame{border:0;outline:0;border-radius:26px;box-shadow:0 10px 26px rgba(160,110,150,.3);background:#fff}
-.room{background:linear-gradient(180deg,#FFE6F1 0%,#E4F2FF 100%);image-rendering:auto}
+.room{background:linear-gradient(180deg,#fff3e9,#f9e9e5 58%,#e4e5ed);image-rendering:auto}
 .room .ri,.mms img{image-rendering:auto}
-.ri{filter:drop-shadow(0 4px 3px rgba(120,80,100,.22))}
-.cy-lines{stroke:rgba(120,80,100,.3);stroke-width:1.5}
-.cy-wall::after{background:none}
-.cy-floor::before{background:repeating-linear-gradient(0deg,rgba(120,80,50,.1) 0 2px,transparent 2px 24px),var(--floor)}
-.swin{border:3px solid #fff;box-shadow:0 0 0 2px #E2C5D4,inset 0 0 0 0}
+.cy-lines{stroke:#70514f65;stroke-width:1.4}
 .badge{background:rgba(255,255,255,.85);color:var(--ink);box-shadow:0 2px 8px rgba(160,110,150,.2)}
 .roombtn{border:0;background:#fff;color:var(--plum);box-shadow:0 3px 10px rgba(160,110,150,.25);padding:5px 12px}
 .toast{background:rgba(74,52,71,.92);color:#FFF1C9}
@@ -286,7 +294,7 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 .sky.s2{background-image:linear-gradient(180deg,#FFE2C6,#FFF3E2,#FFE2C6)}
 .sky.s3{background-image:linear-gradient(180deg,#D9E4FA,#F3F7FF,#D9E4FA)}
 @keyframes skyshift{from{background-position:0 0}to{background-position:0 100%}}
-.sky .cl{position:absolute;left:0;height:14px;border-radius:14px;background:rgba(255,255,255,.85);animation:drift linear infinite;will-change:transform}
+.sky .cl{opacity:.45;position:absolute;left:0;height:14px;border-radius:14px;background:rgba(255,255,255,.85);animation:drift linear infinite;will-change:transform}
 .sky .cl::before,.sky .cl::after{content:"";position:absolute;background:inherit;border-radius:50%}
 .sky .cl::before{width:46%;height:230%;left:14%;bottom:30%}
 .sky .cl::after{width:34%;height:180%;left:52%;bottom:30%}
@@ -308,7 +316,10 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 #scene .scene-actor img{display:block;max-width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(67,39,39,.24))}
 #scene .scene-actor svg{display:block;width:100%;max-height:100%;filter:drop-shadow(0 3px 5px rgba(67,39,39,.24))}
 #scene .scene-title{position:absolute;left:50%;top:13%;transform:translateX(-50%);max-width:85%;width:max-content;text-align:center;background:#FFF8EEEA;color:var(--ink);border-radius:18px;padding:5px 12px;font-family:var(--f-d);font-size:clamp(13px,5cqw,22px);line-height:1.2}
-#items img{filter:saturate(.92) drop-shadow(0 2px 2px rgba(120,80,120,.18))}
+.fc.active{outline:2px solid #a04767}
+.room-moves{display:flex;gap:4px}
+.room-moves .btn{min-width:32px;min-height:32px;padding:3px;text-align:center}
+.ri img,.mmw .mms{user-select:none;-webkit-user-drag:none}
 .swin img{display:block;width:100%;height:100%;object-fit:cover}
 .choice-portrait{display:flex;align-items:center;gap:9px}
 .choice-portrait img{width:32px;height:46px;object-fit:contain}
@@ -330,7 +341,7 @@ body{background:linear-gradient(180deg,#FFF0F6 0%,#EEF6FF 60%,#F3FFF6 100%) fixe
 <div class="wrap">
 <div class="top"><div class="date"><span id="dIcon">🌸</span><span id="dGrade">초3</span><small id="dSeason">봄 · 3~5월</small></div><div class="sp"></div><button class="ib" id="bSnd" onclick="toggleSnd()" aria-label="소리 켜기/끄기">🔊</button><button class="ib" onclick="openHelp()" aria-label="도움말">?</button><button class="ib" onclick="openCodex(true)" aria-label="엔딩 도감">📖</button></div>
 <div class="tl" id="tl"></div>
-<div class="frame"><div class="room" id="room"><div class="sky" id="sky"></div><div class="cy-wall cy-wall-l"></div><div class="cy-wall cy-wall-r"></div><div class="cy-floor"></div><svg class="cy-lines" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="80,42 150,69 80,96 10,69"/><polyline points="10,69 10,33 80,6 150,33 150,69"/><line x1="80" y1="42" x2="80" y2="6"/></svg><div class="swin" id="swin"></div><div id="items"></div><div id="amb"></div><div class="mmw" id="mm"></div><div id="fx"></div><div id="studyfx"></div><div id="scene"></div></div><div class="badge" id="badge"></div><button class="roombtn" onclick="toggleEdit()">🏠 방 꾸미기</button><div class="toast" id="toast"></div></div>
+<div class="frame"><div class="room" id="room"><div class="sky" id="sky"></div><div class="cy-wall cy-wall-l"></div><div class="cy-wall cy-wall-r"></div><div class="cy-floor"></div><svg class="cy-lines" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="80,42 150,69 80,96 10,69"/><polyline points="10,69 10,33 80,6 150,33 150,69"/><line x1="80" y1="42" x2="80" y2="6"/><polyline class="base-edge" points="10,68.5 80,41.4 150,68.5"/></svg><svg class="room-grid" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path d="M85.83,44.25l-70,27 M74.17,44.25l70,27 M91.67,46.50l-70,27 M68.33,46.50l70,27 M97.50,48.75l-70,27 M62.50,48.75l70,27 M103.33,51.00l-70,27 M56.67,51.00l70,27 M109.17,53.25l-70,27 M50.83,53.25l70,27 M115.00,55.50l-70,27 M45.00,55.50l70,27 M120.83,57.75l-70,27 M39.17,57.75l70,27 M126.67,60.00l-70,27 M33.33,60.00l70,27 M132.50,62.25l-70,27 M27.50,62.25l70,27 M138.33,64.50l-70,27 M21.67,64.50l70,27 M144.17,66.75l-70,27 M15.83,66.75l70,27"/></svg><div class="swin" id="swin"></div><div id="items"></div><div id="amb"></div><button type="button" class="mmw" id="mm" aria-label="주인공 위치 옮기기" disabled></button><div id="fx"></div><div id="studyfx"></div><div id="scene"></div></div><div class="badge" id="badge"></div><button class="roombtn" onclick="toggleEdit()">🏠 방 꾸미기</button><div class="toast" id="toast"></div></div>
 <section class="win" id="statwin"><div class="sg" id="sg"></div><div class="row-s"><span class="lab" id="strlab">😵 스트레스</span><div class="sbar"><u id="b-str"></u></div><span class="lv" id="strlv"></span></div><div class="row-s" id="predrow"><span class="lab">🎓 예상 점수</span><div class="pbar"><u id="b-pred"></u><s id="m-goal"></s></div><span class="lv" id="predv"></span></div></section>
 <section class="win"><div id="note"></div><div id="panel"></div></section>
 </div>

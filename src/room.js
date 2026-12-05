@@ -4,9 +4,19 @@ return '<img'+(cls?' class="'+cls+'"':'')+' src="'+ART[key]+'" alt="" draggable=
 }
 var WALLC=['#FDE7EE','#E6F1FF','#FFF4D2','#E4F6E0','#EFE6FF','#FFE8D4','#ECECEC','#D6F0EE'];
 var FLOORC=['#E8C79A','#D2A774','#C8B8A0','#F2E0BB','#E9B9C6','#B8D3A4'];
-var WALLI=['dday_calendar','design_frame','memo_board','mini_board','mini_shelf','wall_pocket'];
+var WALLI=['dday_calendar','design_frame','memo_board','mini_board','mini_shelf','wall_pocket','starter_picture'];
 var TURNI=['desktop_pc','laptop','sitting_chair','study_desk','swivel_chair'];
 var SMALLI=['desktop_pc','laptop','keyboard_mouse','tablet_pencil','mood_lamp','mini_bookrack','pencil_sharpener','scissors_tape','memo_clip','phone_stand','headphone_stand','tumbler_rack','eraser_cleaner','power_strip_box'];
+var START_POS={
+storage_bed:[29,66],study_desk:[69,64],starter_rug:[49,77],starter_plant:[83,68],starter_picture:[71,35]
+};
+var SURFACES={study_desk:[15,17],floor_table:[12,8],drawer3:[9,19],storage_stool:[5,8]};
+var ROOM_THEMES=[
+['rosy','장밋빛 다락방','#F1DDD9','#D6AA83','stripe','wood'],
+['leaf','민트빛 정원','#DCE9D8','#CCB58C','check','wood'],
+['blue','푸른 독서실','#DCE9F5','#D7C7B3','plain','parquet'],
+['peach','살구빛 작업실','#F6E4D5','#DCB89A','check','parquet']
+];
 var TURNS=[[0,0],[1,0],[0,1],[1,1]];
 function KN(){return st.s.kor+st.s.mat+st.s.eng+st.s.sci}
 function SS(k,v){return function(){return st.s[k]>=v}}
@@ -15,7 +25,10 @@ function QQ(v){return function(){return st.qOk>=v}}
 /* [id, 이름, 폭%, 기본x, 기본y, 해금 조건 설명, 조건 함수(없으면 처음부터)] */
 var CAT=[
 ['storage_bed','수납 침대',28,25,57,'처음부터',null],
-['study_desk','스터디 책상',27,74,51,'처음부터',null],
+['study_desk','스터디 책상',28,74,51,'처음부터',null],
+['starter_rug','타원 러그',47,49,77,'처음부터',null],
+['starter_plant','작은 화분',12,83,68,'처음부터',null],
+['starter_picture','풍경 액자',18,71,35,'처음부터',null],
 ['sitting_chair','좌식 의자',20,63,67,'정답 4개 달성',function(){return st.qOk>=4}],
 ['floor_cushion','방석',24,34,76,'정답 8개 달성',function(){return st.qOk>=8}],
 ['bookcase5','5단 책장',15,89,46,'국어 25 달성',SS('kor',25)],
@@ -80,19 +93,40 @@ var ENDREW={perfect:['pet_panda','hat:crown'],dream:['pet_shiba'],lonely:['pet_b
 var CI={};CAT.forEach(function(c){CI[c[0]]=c});
 var R=null,toastQ=[];
 function dfLook(g){return g==='f'?{skin:'light',hair:'long',hairColor:'brown',color:null,hat:'none',glasses:'none',hand:'none'}:{skin:'light',hair:'spiky',hairColor:'brown',color:null,hat:'none',glasses:'none',hand:'none'}}
-function dfPut(id){var c=CI[id];return {id:id,x:c[3],y:c[4],flip:0,back:0}}
+function dfPut(id){
+var c=CI[id],start=START_POS[id],pos=start?{x:start[0],y:start[1]}:floorOrWall(id,c[3],c[4]+(WALLI.indexOf(id)>=0?0:5),false);
+return {id:id,x:pos.x,y:pos.y,flip:0,back:0};
+}
 function roomInit(){
 var o=null;try{o=JSON.parse(localStorage.getItem('grow_room')||'null')}catch(x){}
-if(o&&o.own){R=o;if(!R.look||R.look.top!==undefined||R.look.face!==undefined||!('color' in R.look)){R.look=dfLook('m');R.custom=0}if(!R.put)R.put=[]}
-else{R={own:{},put:[],wall:WALLC[0],floor:FLOORC[0],look:dfLook('m'),custom:0};
-CAT.forEach(function(c){if(!c[6]&&!c[7]){R.own[c[0]]=1;R.put.push(dfPut(c[0]))}});roomSave()}}
-function freshRoom(){R={own:{storage_bed:1,study_desk:1},put:[dfPut('storage_bed'),dfPut('study_desk')],wall:WALLC[0],floor:FLOORC[0],look:dfLook(sel.g),custom:0};roomSave()}
+R=o&&o.own?o:{own:{},put:[],wall:ROOM_THEMES[0][2],floor:ROOM_THEMES[0][3],look:dfLook('m'),theme:'rosy'};
+if(!R.look||R.look.top!==undefined||R.look.face!==undefined||!('color' in R.look)){R.look=dfLook('m');R.custom=0}
+if(!Array.isArray(R.put))R.put=[];
+if(R.layout!==2){
+R.put=R.put.filter(function(p){return CI[p.id]&&Number.isFinite(p.x)&&Number.isFinite(p.y)}).map(function(p){
+var c=CI[p.id],base=START_POS[p.id],wall=WALLI.indexOf(p.id)>=0;
+var pos=base&&p.x===c[3]&&p.y===c[4]?{x:base[0],y:base[1]}:floorOrWall(p.id,p.x,p.y+(wall?0:c[2]*.36),false);
+return Object.assign({},p,pos);
+});
+Object.keys(START_POS).forEach(function(id){
+if(!R.own[id]){R.own[id]=1;R.put.push(dfPut(id))}
+});
+R.avatar={x:51,y:83};R.layout=2;
+}
+if(!R.avatar||!Number.isFinite(R.avatar.x)||!Number.isFinite(R.avatar.y))R.avatar={x:51,y:83};
+R.wallPattern=R.wallPattern||'stripe';R.floorPattern=R.floorPattern||'wood';
+roomSave();
+}
+function freshRoom(){
+if(!R.custom)R.look=dfLook(sel.g);
+roomSave();
+}
 function roomSave(){try{localStorage.setItem('grow_room',JSON.stringify(R))}catch(x){}}
 function wearName(id){return WEARC[id]?WEARC[id][0]:id}
 function nameOf(id){return CI[id]?CI[id][1]:wearName(id)}
 function giveItem(id,msg){
 if(R.own[id])return false;R.own[id]=1;
-if(CI[id]){R.put.push(dfPut(id));toastQ.push('🎁 새 가구 「'+CI[id][1]+'」 · '+msg+' (방에 놓았어요)')}
+if(CI[id]){toastQ.push('🎁 「'+CI[id][1]+'」을 받았어요. 방 꾸미기에서 놓을 수 있어요.')}
 else{var p=id.split(':'),g=p[0];
 if(g!=='color'&&R.look[g]==='none'){R.look[g]=p[1];toastQ.push('🎁 「'+WEARC[id][0]+'」을(를) 얻어 착용했어요 · '+msg)}
 else toastQ.push('🎁 새 옷 「'+WEARC[id][0]+'」 · '+msg+' (옷장에서 입어 보세요)')}
@@ -108,8 +142,10 @@ l.forEach(function(id){var m=CI[id]?CI[id][5]:WEARC[id][1];if(giveItem(id,m))ch=
 if(ch)roomSave()}
 function lockText(id){return CI[id]?CI[id][5]:WEARC[id][1]}
 /* ---------- 캐릭터 ---------- */
-function stageLook(){var L={},k;for(k in R.look)L[k]=R.look[k];return L}
-function mmStack(L,cls){return charSVG(L,{face:'smile',g:(st.phase==='title'?sel.g:st.g)},cls)}
+function stageLook(){
+var look=st.phase==='title'&&!R.custom?dfLook(sel.g):R.look;
+return Object.assign({outfit:'school'},look);
+}
 var FACEP={study:'smile',cheer:'sparkle',sad:'sad',rest:'sleepy',play:'wink',family:'heart',run:'smile',idle:'smile'};
 var HANDP={study:'book',family:'bear'};
 var EMOP={study:'📖',cheer:'✨',sad:'💧',rest:'💤',play:'🎶',family:'💕',run:'💨'};
@@ -123,18 +159,57 @@ if(p==='slice'||p==='lvup')return '진급이다!';
 if(p==='act'){var s=st.s;if(s.str>=75)return '너무 지쳤어…';if(s.sta<25&&st.turn%3===0)return '몸이 무거워';return ''}
 return ''}
 /* ---------- 방 그리기 ---------- */
-function clampPos(id,x,y){
-var dx=Math.abs(x-50),top=6+dx*0.617+6,bot=96-dx*0.617-4;
-x=Math.max(8,Math.min(92,x));
-if(WALLI.indexOf(id)>=0){var t=6+Math.abs(x-50)*0.617+10,b=42+Math.abs(x-50)*0.617-8;y=Math.max(t,Math.min(b,y))}
-else if(SMALLI.indexOf(id)>=0){y=Math.max(top,Math.min(bot,y))}
-else{var lim=29;var dd=Math.abs(x-50)*0.617;var yy=y-69;if(dd+Math.abs(yy)>lim){var sc=lim-dd;if(sc<0){x=50+Math.sign(x-50)*(lim/0.617);yy=0}else yy=Math.sign(yy)*sc;y=69+yy}}
-return {x:x,y:y}}
-function itemZ(p){return WALLI.indexOf(p.id)>=0?1:Math.round(p.y*10)+(SMALLI.indexOf(p.id)>=0?400:0)}
+function floorOrWall(id,x,y,snap){
+var wall=WALLI.indexOf(id)>=0,c=CI[id];
+if(wall){
+var margin=c[2]*.5;
+x=x<50?clamp(x,6.25+margin,50-margin):clamp(x,50+margin,93.75-margin);
+var wallTop=6+Math.abs(x-50)*27/43.75;
+return {x:x,y:clamp(y,wallTop+8,wallTop+27)};
+}
+var a=(y-42)/27,b=(x-50)/43.75;
+var edge=id==='starter_rug'?.25:(c&&c[2]>20?.14:.08);
+var u=clamp((a+b)/2,edge,1-edge),v=clamp((a-b)/2,edge,1-edge);
+if(snap){u=clamp(Math.round(u*12)/12,edge,1-edge);v=clamp(Math.round(v*12)/12,edge,1-edge)}
+return {x:50+43.75*(u-v),y:42+27*(u+v)};
+}
+function stagePos(p){
+var table=p.table&&putOf(p.table),size=table&&SURFACES[table.id];
+return size?{x:table.x+p.dx,y:table.y-size[1]+p.dy,depth:table.y}:p;
+}
+function fitItem(p,x,y,snap){
+p.table=null;
+if(SMALLI.indexOf(p.id)>=0){
+var space=R.put.map(function(q){
+var s=SURFACES[q.id];
+return s?{p:q,s:s,d:Math.hypot((x-q.x)*.8,y-q.y+s[1])}:null;
+}).filter(Boolean).sort(function(a,b){return a.d-b.d})[0];
+if(space&&space.d<12){
+p.table=space.p.id;
+p.dx=clamp(x-space.p.x,-space.s[0]*.44,space.s[0]*.44);
+p.dy=clamp(y-space.p.y+space.s[1],-2.5,2.5);
+return;
+}}
+var pos=floorOrWall(p.id,x,y,snap);
+p.x=pos.x;p.y=pos.y;
+}
+function itemZ(p){
+if(WALLI.indexOf(p.id)>=0)return 2;
+if(p.id==='starter_rug')return 3;
+var pos=stagePos(p);
+return Math.round((pos.depth||pos.y)*8)+(pos.depth?4:0);
+}
 function itemSrc(p){return ART['item/'+p.id+(p.back&&TURNI.indexOf(p.id)>=0?'_back':'')]}
+function placeStyle(p){
+var pos=stagePos(p);
+return 'left:'+pos.x+'%;top:'+pos.y+'%;z-index:'+itemZ(p)+';--turn:'+(p.flip?-1:1)+';--skew:'+(WALLI.indexOf(p.id)<0?0:pos.x<50?-26.57:26.57)+'deg';
+}
 function itemHTML(p,isNew){
-var c=CI[p.id];
-return '<img class="ri'+(isNew?' pin':'')+(edit&&selId===p.id?' sel':'')+'" data-id="'+p.id+'" src="'+itemSrc(p)+'" alt="'+c[1]+'" draggable="false" style="left:'+p.x+'%;top:'+p.y+'%;width:'+c[2]+'%;z-index:'+itemZ(p)+';transform:translate(-50%,-50%)'+(p.flip?' scaleX(-1)':'')+'">'}
+var c=CI[p.id],layer=WALLI.indexOf(p.id)>=0?' wall-item':p.id==='starter_rug'?' rug-item':'';
+var selected=edit&&selId===p.id;
+return '<button type="button" class="ri'+layer+(isNew?' pin':'')+(selected?' sel':'')+'" data-id="'+p.id+'" aria-label="'+c[1]+'"'+(edit?' aria-pressed="'+selected+'"':' tabindex="-1" disabled')+' style="width:'+c[2]+'%;'+placeStyle(p)+'">'+
+'<img src="'+itemSrc(p)+'" alt="" draggable="false"></button>';
+}
 var newPut=null;
 function drawItems(){
 var h='';R.put.forEach(function(p){h+=itemHTML(p,newPut===p.id)});
@@ -142,12 +217,14 @@ $('items').innerHTML=h;newPut=null}
 function growA(){if(st.phase==='title')return Math.min(.14,sel.gr*.045);var a=Math.min(1,(st.lv*12+st.qn)/35);return Math.min(1,a+(st.gr||0)*.02)}
 function drawMini(){
 var pose=poseOf(),L=stageLook(),g=st.phase==='title'?sel.g:st.g;
-var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=16+a*13,mx=50,my=66;
+var a=growA(),lv=st.phase==='title'?0:Math.min(2,st.lv),w=16+a*5;
 if(L.hand==='none'&&HANDP[pose])L.hand=HANDP[pose];
 var el=$('mm');
-el.className='mmw p-'+pose;
-el.style.width=w+'%';el.style.left=mx+'%';el.style.top=my+'%';
-var emo=EMOP[pose]?'<span class="emo">'+EMOP[pose]+'</span>':'',bb=bubbleOf();
+el.className='mmw p-'+(edit?'idle':pose)+(edit&&selId==='avatar'?' sel':'');
+el.style.width=w+'%';el.style.left=R.avatar.x+'%';el.style.top=R.avatar.y+'%';el.style.zIndex=Math.round(R.avatar.y*8)+2;
+el.disabled=!edit;
+el.setAttribute('aria-pressed',String(edit&&selId==='avatar'));
+var emo=EMOP[pose]?'<span class="emo">'+EMOP[pose]+'</span>':'',bb=edit?'':bubbleOf();
 el.innerHTML='<span class="mmf"><span class="mms">'+charSVG(L,{face:FACEP[pose]||'smile',pose:pose,g:g,s:a,lv:lv})+'</span></span>'+emo+(bb?'<span class="bub">'+esc(bb)+'</span>':'')}
 var lastAmb=-1;
 function drawAmb(q){
@@ -207,6 +284,8 @@ el.className='on s-'+k;el.innerHTML=h}
 function drawRoom(){
 var rm=$('room');rm.style.setProperty('--wall',R.wall);rm.style.setProperty('--floor',R.floor);
 rm.classList.toggle('editing',!!edit);
+rm.dataset.wallPattern=R.wallPattern;
+rm.dataset.floorPattern=R.floorPattern;
 drawWindow();drawItems();drawMini();drawScene();drawStudy();
 var fx=$('fx');if((st.phase==='slice')||(st.phase==='lvup')||(st.phase==='end'&&endingOf(st.endKey).ok)){if(!fx.firstChild){var h='';for(var i=0;i<18;i++)h+='<i style="left:'+(i*5.5+2)+'%;animation-delay:'+((i*0.37)%3)+'s;animation-duration:'+(3+(i%4)*0.6)+'s">'+['🎉','✨','🌟','🎊'][i%4]+'</i>';fx.innerHTML=h}}else fx.innerHTML=''}
 function showToast(){
@@ -215,77 +294,181 @@ t.textContent=toastQ.slice(0,2).join('\n');toastQ=toastQ.slice(2);
 t.classList.remove('on');void t.offsetWidth;t.classList.add('on');
 clearTimeout(showToast.tm);showToast.tm=setTimeout(function(){t.classList.remove('on');if(toastQ.length)setTimeout(showToast,300)},3800)}
 /* ---------- 꾸미기 상태 ---------- */
-var edit=false,selId=null,eTab='furn',wGroup='hair';
+var edit=false,selId=null,eTab='furn',wGroup='outfit',fGroup='all';
 function putOf(id){for(var i=0;i<R.put.length;i++)if(R.put[i].id===id)return R.put[i];return null}
 function togglePut(id){
 if(!R.own[id])return;
 var p=putOf(id);
-if(p){R.put=R.put.filter(function(q){return q.id!==id});if(selId===id)selId=null}
-else{R.put.push(dfPut(id));newPut=id;selId=id}
-roomSave();render()}
-function selItem(id){selId=id;render()}
+if(!p){
+p=dfPut(id);R.put.push(p);newPut=id;
+if(SMALLI.indexOf(id)>=0&&putOf('study_desk')){
+var desk=putOf('study_desk'),count=R.put.filter(function(q){return q.table==='study_desk'}).length;
+fitItem(p,desk.x+((count%3)-1)*5,desk.y-SURFACES.study_desk[1]+Math.floor(count/3)*1.5,false);
+}
+}
+selId=id;roomSave();refreshRoom();
+}
+function selItem(id){
+selId=id;refreshRoom();
+}
+function refreshRoom(){
+drawRoom();
+if(!edit)return;
+var panel=$('panel'),old=panel.querySelector('.cards'),offset=old?old.scrollTop:0;
+var active=document.activeElement,control=active&&panel.contains(active)?active.getAttribute('onclick'):null;
+panel.innerHTML=panelEdit();
+var cards=panel.querySelector('.cards');if(cards)cards.scrollTop=offset;
+if(control){
+var next=Array.from(panel.querySelectorAll('button')).find(function(el){return el.getAttribute('onclick')===control});
+if(next)next.focus({preventScroll:true});
+}
+}
 function turnSel(){var p=putOf(selId);if(!p)return;
 if(TURNI.indexOf(p.id)>=0){var i=0;TURNS.forEach(function(t,j){if(!!t[0]===!!p.flip&&!!t[1]===!!p.back)i=j});var n=TURNS[(i+1)%4];p.flip=n[0];p.back=n[1]}
 else p.flip=p.flip?0:1;
-roomSave();render()}
-function flipSel(){var p=putOf(selId);if(!p)return;p.flip=p.flip?0:1;roomSave();render()}
-function removeSel(){if(selId)togglePut(selId)}
+roomSave();refreshRoom()}
+function flipSel(){var p=putOf(selId);if(!p)return;p.flip=p.flip?0:1;roomSave();refreshRoom()}
+function removeSel(){
+var p=putOf(selId);if(!p)return;
+R.put.filter(function(q){return q.table===p.id}).forEach(function(q){
+var pos=stagePos(q);
+q.table=null;Object.assign(q,floorOrWall(q.id,pos.x,p.y+4,false));
+});
+R.put=R.put.filter(function(q){return q!==p});selId=null;roomSave();refreshRoom();
+}
+function moveSelected(dx,dy){
+var who=selId==='avatar',p=who?R.avatar:putOf(selId);
+if(!p)return;
+var pos=who?p:stagePos(p);
+if(who)Object.assign(p,floorOrWall('avatar',pos.x+dx,pos.y+dy,false));
+else fitItem(p,pos.x+dx,pos.y+dy,false);
+roomSave();refreshRoom();
+}
+function setFGroup(key){fGroup=key;refreshRoom()}
+function setTheme(key){
+var theme=ROOM_THEMES.find(function(t){return t[0]===key});
+if(!theme)return;
+R.theme=key;R.wall=theme[2];R.floor=theme[3];R.wallPattern=theme[4];R.floorPattern=theme[5];roomSave();refreshRoom();
+}
+function changePattern(kind,value){R[kind+'Pattern']=value;R.theme=null;roomSave();refreshRoom()}
+
 function toggleEdit(){
 if(st.phase==='quiz'||st.phase==='quizres'){toastQ.push('문제를 푸는 중에는 방을 꾸밀 수 없어요');showToast();return}
 if(st.phase==='end'&&!edit){}
 edit=!edit;selId=null;sfx('tap');render();
 if(edit){try{var fr=document.querySelector('.frame');window.scrollTo({top:Math.max(0,fr.offsetTop-6),behavior:'smooth'})}catch(x){}}}
-function setETab(t){eTab=t;sfx('tap');render()}
-function setWG(g){wGroup=g;sfx('tap');render()}
-function setWall(c){R.wall=c;roomSave();render()}
-function setFloor(c){R.floor=c;roomSave();render()}
-function resetRoom(){R.put=[];CAT.forEach(function(c){if(R.own[c[0]]){var p=dfPut(c[0]);R.put.push(p)}});selId=null;roomSave();sfx('tap');render()}
+function setETab(t){eTab=t;sfx('tap');refreshRoom()}
+function setWG(g){wGroup=g;sfx('tap');refreshRoom()}
+function setWall(c){R.wall=c;R.theme=null;roomSave();refreshRoom()}
+function setFloor(c){R.floor=c;R.theme=null;roomSave();refreshRoom()}
+function resetRoom(){R.put=Object.keys(START_POS).map(dfPut);R.avatar={x:51,y:83};selId=null;roomSave();sfx('tap');refreshRoom()}
 function wearOpt(g,k){
+if(!R.custom&&st.phase==='title')R.look=dfLook(sel.g);
 var id=g+':'+k;
 if(WEARC[id]&&!R.own[id]){toastQ.push('🔒 '+lockText(id));showToast();return}
-R.look[g]=k;R.custom=1;roomSave();sfx('tap');render()}
-var WGROUPS=[['hair','💇 머리'],['hairColor','🎨 머리색'],['skin','🙂 피부'],['color','👕 옷 색'],['hat','🎀 머리 장식'],['glasses','👓 안경'],['hand','✋ 손에 든 것']];
+R.look[g]=k;R.custom=1;roomSave();sfx('tap');refreshRoom()}
+var WGROUPS=[['outfit','옷 스타일'],['hair','💇 머리'],['hairColor','🎨 머리색'],['skin','🙂 피부'],['color','👕 옷 색'],['hat','🎀 머리 장식'],['glasses','👓 안경'],['hand','✋ 손에 든 것']];
 function wearCards(g){
-var cur=R.look[g],g2=(st.phase==='title'?sel.g:st.g);
+var cur=stageLook()[g],g2=(st.phase==='title'?sel.g:st.g);
 return MMO[g].map(function(o){
 var id=g+':'+o[0],lk=WEARC[id]&&!R.own[id],L=stageLook();L[g]=o[0];
 var on=(cur===o[0])||(g==='color'&&!cur&&((g2==='f'&&o[0]==='pink')||(g2!=='f'&&o[0]==='sky')));
 var thumb=charSVG(L,{face:'smile',g:g2,s:0.2},'thumb');
 return '<button class="wc'+(on?' on':'')+(lk?' lk':'')+'" onclick="wearOpt(\''+g+'\',\''+o[0]+'\')">'+(lk?'<span class="lock">🔒</span>':'')+'<span class="mms thumb">'+thumb+'</span><b>'+esc(o[1])+'</b>'+(lk?'<small>'+esc(lockText(id))+'</small>':'')+'</button>'}).join('')}
+var FGROUPS=[['all','전체'],['floor','가구'],['surface','소품'],['wall','벽 장식'],['pet','반려동물']];
+function itemGroup(id){
+return id.indexOf('pet_')===0?'pet':WALLI.indexOf(id)>=0?'wall':SMALLI.indexOf(id)>=0?'surface':'floor';
+}
 function furnCards(){
-var ids=CAT.map(function(c){return c[0]}),own=ids.filter(function(i){return R.own[i]}),lock=ids.filter(function(i){return !R.own[i]});
-var h=own.concat(lock).map(function(id){
+var ids=CAT.map(function(c){return c[0]}).filter(function(id){return fGroup==='all'||itemGroup(id)===fGroup});
+var own=ids.filter(function(i){return R.own[i]}),lock=ids.filter(function(i){return !R.own[i]});
+return own.concat(lock).map(function(id){
 var c=CI[id],o=!!R.own[id],p=putOf(id);
-return '<button class="fc'+(o?'':' lk')+(p?' on':'')+'" onclick="'+(o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+(o?esc(c[1]):'? ? ?')+'</b><small>'+(o?(p?'✔ 놓음':'놓기'):'🔒 '+esc(c[5]))+'</small></button>'}).join('');
-return {h:h,own:own.length,all:ids.length}}
+return '<button class="fc'+(o?'':' lk')+(p?' on':'')+(selId===id?' active':'')+'" onclick="'+(o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+esc(c[1])+'</b><small>'+(o?(p?'배치됨':'놓기'):'🔒 '+esc(c[5]))+'</small></button>';
+}).join('');
+}
 function lockMsg(id){toastQ.push('🔒 '+lockText(id));showToast();sfx('tap')}
+function picker(options, current, action){
+return '<div class="chips-row">'+options.map(function(o){
+return '<button class="chipb'+(current===o[0]?' on':'')+'" aria-pressed="'+(current===o[0])+'" onclick="'+action+'(\''+o[0]+'\')">'+o[1]+'</button>';
+}).join('')+'</div>';
+}
+function moveControls(){
+var p=putOf(selId),who=selId==='avatar';
+if(!p&&!who)return '';
+return '<div class="seltool"><b>'+(who?'주인공 위치':esc(CI[p.id][1]))+'</b><div class="room-moves">'+
+[[-3,0,'←','왼쪽'],[0,-3,'↑','위'],[0,3,'↓','아래'],[3,0,'→','오른쪽']].map(function(d){
+return '<button class="btn sm" onclick="moveSelected('+d[0]+','+d[1]+')" aria-label="'+d[3]+'으로 이동">'+d[2]+'</button>';
+}).join('')+'</div>'+
+(p?'<button class="btn sm" onclick="turnSel()">'+(TURNI.indexOf(p.id)>=0?'방향 돌리기':'좌우 뒤집기')+'</button><button class="btn sm" onclick="removeSel()">치우기</button>':'')+'</div>';
+}
 function panelEdit(){
-var tabs='<div class="tabs t3"><button class="tab'+(eTab==='furn'?' on':'')+'" onclick="setETab(\'furn\')">🪑 가구</button><button class="tab'+(eTab==='wear'?' on':'')+'" onclick="setETab(\'wear\')">👕 옷장</button><button class="tab'+(eTab==='color'?' on':'')+'" onclick="setETab(\'color\')">🎨 방 색</button></div>';
-var h='<div class="qh"><p class="tag" style="background:var(--rose)">🏠 내 방 꾸미기</p><button class="btn ghost sm" onclick="toggleEdit()">완료 ✔</button></div>'+tabs;
+var tabs='<div class="tabs t3">'+[['furn','가구 배치'],['wear','옷장'],['color','벽지·바닥']].map(function(t){
+return '<button class="tab'+(eTab===t[0]?' on':'')+'" aria-pressed="'+(eTab===t[0])+'" onclick="setETab(\''+t[0]+'\')">'+t[1]+'</button>';
+}).join('')+'</div>';
+var h='<div class="qh"><h2>내 방 꾸미기</h2><button class="btn ghost sm" onclick="toggleEdit()">완료 ✔</button></div>'+tabs;
 if(eTab==='furn'){
-var f=furnCards(),p=selId&&putOf(selId);
-h+='<p class="sub" style="font-size:13px">수집 '+f.own+'/'+f.all+' · 방 속 가구를 끌어서 옮기고, 아래에서 놓거나 치워요.</p>';
-if(p)h+='<div class="seltool"><b>'+esc(CI[p.id][1])+'</b><button class="btn sm" onclick="turnSel()">🔄 돌리기</button><button class="btn sm" onclick="flipSel()">↔ 뒤집기</button><button class="btn sm" onclick="removeSel()">🧹 치우기</button></div>';
-h+='<div class="cards">'+f.h+'</div><button class="btn ghost sm" onclick="resetRoom()">가구 자리 처음대로</button>'}
-else if(eTab==='wear'){
-h+='<div class="chips-row">'+WGROUPS.map(function(g){return '<button class="chipb'+(wGroup===g[0]?' on':'')+'" onclick="setWG(\''+g[0]+'\')">'+g[1]+'</button>'}).join('')+'</div><div class="cards w">'+wearCards(wGroup)+'</div>'}
-else{
-h+='<p class="grp">벽지 색</p><div class="sws">'+WALLC.map(function(c){return '<button class="sw'+(R.wall===c?' on':'')+'" style="background:'+c+'" onclick="setWall(\''+c+'\')" aria-label="벽지 색"></button>'}).join('')+'</div>'+
-'<p class="grp">바닥 색</p><div class="sws">'+FLOORC.map(function(c){return '<button class="sw'+(R.floor===c?' on':'')+'" style="background:'+c+'" onclick="setFloor(\''+c+'\')" aria-label="바닥 색"></button>'}).join('')+'</div>'}
-return h}
-/* 드래그 */
+var count=CAT.filter(function(c){return R.own[c[0]]}).length;
+h+='<p class="sub">방에서 가구나 주인공을 끌어 옮겨 보세요. 작은 소품은 책상 가까이에 놓으면 위에 올라가요.</p>'+
+'<div class="qh"><span class="sub">가구 '+count+'/'+CAT.length+'</span><button class="chipb" onclick="selItem(\'avatar\')">주인공 위치</button></div>'+
+moveControls()+picker(FGROUPS,fGroup,'setFGroup')+'<div class="cards">'+furnCards()+'</div>'+
+'<button class="btn ghost sm" onclick="resetRoom()">기본 배치로 돌리기</button>';
+}else if(eTab==='wear'){
+h+=picker(WGROUPS,wGroup,'setWG')+'<div class="cards w">'+wearCards(wGroup)+'</div>';
+}else{
+h+='<p class="grp">방 분위기</p>'+picker(ROOM_THEMES,R.theme,'setTheme')+
+'<p class="grp">벽지 무늬</p>'+picker([['plain','단색'],['stripe','줄무늬'],['check','격자']],R.wallPattern,"chooseWallPattern")+
+'<div class="sws">'+WALLC.map(function(c,i){return '<button class="sw'+(R.wall===c?' on':'')+'" style="background:'+c+'" onclick="setWall(\''+c+'\')" aria-label="벽지 색 '+(i+1)+'"></button>'}).join('')+'</div>'+
+'<p class="grp">바닥 무늬</p>'+picker([['wood','나무 바닥'],['parquet','격자 마루']],R.floorPattern,"chooseFloorPattern")+
+'<div class="sws">'+FLOORC.map(function(c,i){return '<button class="sw'+(R.floor===c?' on':'')+'" style="background:'+c+'" onclick="setFloor(\''+c+'\')" aria-label="바닥 색 '+(i+1)+'"></button>'}).join('')+'</div>';
+}
+return h;
+}
+function chooseWallPattern(k){changePattern('wall',k)}
+function chooseFloorPattern(k){changePattern('floor',k)}
+/* 터치·마우스 드래그 */
 (function(){
 var drag=null;
 document.addEventListener('pointerdown',function(e){
-if(!edit)return;var im=e.target.closest&&e.target.closest('.ri');if(!im)return;
-var id=im.getAttribute('data-id'),rect=$('room').getBoundingClientRect(),p=putOf(id);if(!p)return;
-selId=id;drag={id:id,el:im,rect:rect,ox:e.clientX/rect.width*100*0+((e.clientX-rect.left)/rect.width*100-p.x),oy:((e.clientY-rect.top)/rect.height*100-p.y),moved:0};
-[].forEach.call(document.querySelectorAll('.ri.sel'),function(n){n.classList.remove('sel')});im.classList.add('sel');
-try{im.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+if(!edit||drag||e.button!==0)return;
+var hit=e.target.closest&&e.target.closest('.ri,#mm');if(!hit)return;
+var id=hit=== $('mm')?'avatar':hit.dataset.id;
+var p=id==='avatar'?R.avatar:putOf(id);if(!p)return;
+var r=$('room').getBoundingClientRect(),pos=stagePos(p);
+drag={id:id,p:p,rect:r,pointer:e.pointerId,hit:hit,startX:e.clientX,startY:e.clientY,
+ox:(e.clientX-r.left)/r.width*100-pos.x,oy:(e.clientY-r.top)/r.height*100-pos.y,
+original:Object.assign({},p),moved:false};
+selId=id;
+[].forEach.call(document.querySelectorAll('.ri.sel,#mm.sel'),function(n){n.classList.remove('sel')});
+hit.classList.add('sel');
+try{hit.setPointerCapture(e.pointerId)}catch(x){}
+});
 document.addEventListener('pointermove',function(e){
-if(!drag)return;var r=drag.rect,p=putOf(drag.id);
-var x=(e.clientX-r.left)/r.width*100-drag.ox,y=(e.clientY-r.top)/r.height*100-drag.oy,c=clampPos(drag.id,x,y);
-p.x=Math.round(c.x*10)/10;p.y=Math.round(c.y*10)/10;drag.moved=1;
-drag.el.style.left=p.x+'%';drag.el.style.top=p.y+'%';drag.el.style.zIndex=itemZ(p);e.preventDefault()},{passive:false});
-function up(){if(!drag)return;var m=drag.moved;drag=null;roomSave();render()}
-document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
+if(!drag||e.pointerId!==drag.pointer)return;
+if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
+drag.moved=true;
+var r=drag.rect,p=drag.p,x=(e.clientX-r.left)/r.width*100-drag.ox,y=(e.clientY-r.top)/r.height*100-drag.oy;
+if(drag.id==='avatar'){
+Object.assign(p,floorOrWall('avatar',x,y,true));
+drag.hit.style.left=p.x+'%';drag.hit.style.top=p.y+'%';drag.hit.style.zIndex=Math.round(p.y*8)+2;
+}else{
+fitItem(p,x,y,true);
+R.put.filter(function(q){return q===p||q.table===p.id}).forEach(function(q){
+var el=$('items').querySelector('[data-id="'+q.id+'"]');
+if(el)el.style.cssText='width:'+CI[q.id][2]+'%;'+placeStyle(q);
+});
+}
+});
+function finish(e){
+if(!drag||e.pointerId!==drag.pointer)return;
+if(e.type==='pointercancel')Object.assign(drag.p,{table:null,dx:0,dy:0},drag.original);
+drag=null;roomSave();refreshRoom();
+}
+document.addEventListener('pointerup',finish);
+document.addEventListener('pointercancel',finish);
+document.addEventListener('click',function(e){
+if(!edit||e.detail!==0||!e.target.closest)return;
+var hit=e.target.closest('.ri,#mm');
+if(hit)selItem(hit.id==='mm'?'avatar':hit.dataset.id);
+});
+})();
