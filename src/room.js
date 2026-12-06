@@ -422,7 +422,7 @@ var ids=CAT.map(function(c){return c[0]}).filter(function(id){return fGroup==='a
 var own=ids.filter(function(i){return R.own[i]}),lock=ids.filter(function(i){return !R.own[i]});
 return own.concat(lock).map(function(id){
 var c=CI[id],o=!!R.own[id],p=putOf(id);
-return '<button class="fc'+(o?'':' lk')+(p?' on':'')+(selId===id?' active':'')+'" onclick="'+(o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+esc(c[1])+'</b><small>'+(o?(p?'배치됨':'놓기'):'🔒 '+esc(c[5]))+'</small></button>';
+return '<button class="fc'+(o?'':' lk')+(p?' on':'')+(selId===id?' active':'')+'" onclick="'+(p?'selItem(\''+id+'\')':o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+esc(c[1])+'</b><small>'+(o?(p?'선택하기':'놓기'):'🔒 '+esc(c[5]))+'</small></button>';
 }).join('');
 }
 function lockMsg(id){toastQ.push('🔒 '+lockText(id));showToast();sfx('tap')}

@@ -23,23 +23,37 @@ else if(k==='fan'){[523,659,784,1047,784,1047,1319].forEach(function(f,i){beep(f
 else if(k==='sad'){beep(392,0.3,'triangle');beep(330,0.3,'triangle',0.28);beep(262,0.5,'triangle',0.56)}}
 function toggleSnd(){sndOn=!sndOn;try{localStorage.setItem('grow_snd',sndOn?'1':'0')}catch(x){}$('bSnd').textContent=sndOn?'🔊':'🔇';sfx('tap')}
 /* ---------- save ---------- */
-var SKEYS=['g','nm','dream','goal','yr','q','turn','s','f','done','qseen','qTot','qOk','lastEv','note','did'];
+var SKEYS=['g','nm','dream','goal','yr','q','turn','s','f','done','qseen','qTot','qOk','lastEv','note','did',
+'gr','lv','qn','evAt','sched','sub','wrong','phase','resKind','res','qctx','quiz','qres'];
 function saveGame(){
 try{
-if(st.phase==='end'||st.phase==='title'||st.phase==='slice'){if(st.phase!=='title')localStorage.removeItem('grow_save');return}
-if(st.phase!=='act'&&st.phase!=='event')return;
-var o={};SKEYS.forEach(function(k){o[k]=st[k]});o.evtId=st.phase==='event'&&st.evt?st.evt.id:null;
-localStorage.setItem('grow_save',JSON.stringify(o));hasSave=true}catch(x){}}
+if(st.phase==='title')return;
+if(st.phase==='end'||st.phase==='slice'){localStorage.removeItem('grow_save');return}
+var o={};SKEYS.forEach(function(k){o[k]=st[k]});o.evtId=st.evt?st.evt.id:null;
+localStorage.setItem('grow_save',JSON.stringify(o));
+}catch(x){}}
 function findEv(id){var a=EVENTS.concat(RAND,[FINAL,BURN]),i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
-function loadSave(){
+function peekSave(){
 try{
-var o=JSON.parse(localStorage.getItem('grow_save')||'null');if(!o||!o.s)return false;
-var n=newState();for(var k in n)st[k]=n[k];
-SKEYS.forEach(function(k){if(o[k]!==undefined)st[k]=o[k]});
+var o=JSON.parse(localStorage.getItem('grow_save')||'null');if(!o||!o.s)return null;
+if(o.lv===undefined||o.qn===undefined){
+var turn=clamp(Number(o.turn)||0,0,PERLV*3);
+o.lv=Math.min(2,Math.floor((o.evtId?Math.max(0,turn-1):turn)/PERLV));
+o.qn=turn-o.lv*PERLV;
+}
+return o;
+}catch(x){return null}}
+function loadSave(){
+var o=peekSave();if(!o)return false;
+var next=newState();
+SKEYS.forEach(function(k){if(o[k]!==undefined)next[k]=o[k]});
 var ev=o.evtId?findEv(o.evtId):null;
-if(ev){st.phase='event';st.evt=ev;st.resKind='ev'}else{st.phase='act';st.evt=null;st.resKind=''}
-return true}catch(x){return false}}
-function peekSave(){try{var o=JSON.parse(localStorage.getItem('grow_save')||'null');return o&&o.s?o:null}catch(x){return null}}
+next.evt=ev?withAlt(next,ev):null;
+if(ev&&next.qn)next.evAt[next.lv*100+next.qn]=1;
+if(!o.phase){next.phase=ev?'event':'act';next.resKind=ev?'ev':''}
+if(next.phase==='event'&&!ev){next.phase='act';next.resKind=''}
+st=next;
+return true}
 /* ---------- helpers ---------- */
 function pred(){
 var s=st.s,D=DREAM[st.dream],S=0,k;for(k in D.w)S+=D.w[k]*s[k];
@@ -145,7 +159,7 @@ function panelTitle(){
 var D=Object.keys(DREAM).map(function(k){return '<button class="btn ac'+(sel.dream===k?' sel':'')+'" onclick="setD(\''+k+'\')">'+artImg('dream/'+k,'illustrated-icon')+'<b>'+DREAM[k].n+'</b><small>'+DD[k]+'</small></button>'}).join('');
 var G=GOALN.map(function(n,i){return '<button class="btn'+(sel.goal===i?' sel':'')+'" onclick="setGoal('+i+')"><b style="font-family:var(--f-d);font-weight:400">'+n+'</b><br><small style="color:var(--mute)">'+GD[i]+'</small></button>'}).join('');
 var sv=peekSave(),cont='';
-if(sv)cont='<button class="btn main" style="background:var(--mint)" onclick="continueGame()">▶ 이어하기 · '+esc(sv.nm)+' ('+LVN[Math.min(sv.lv||0,2)]+' '+(sv.qn||0)+'/12)</button>';
+if(sv)cont='<button class="btn main resume" onclick="continueGame()">▶ 이어하기 · '+esc(sv.nm)+' ('+LVN[Math.min(sv.lv||0,2)]+' '+(sv.qn||0)+'/12)</button>';
 return '<div class="st-hero">'+(ART.cover?artImg('cover','st-cover'):'')+'<div class="st-ttl"><small>초3 ~ 고3, 36문제로 만드는 성장 이야기</small><h1>쑥쑥 성장 스토리</h1><b>대학 가는 길</b></div></div><div class="st-body"><p class="sub" style="text-align:center">학년을 고르면 초등·중등·고등을 지나며 그 학년 문제만 12개씩, 총 36문제를 풀어 대학에 가요.</p>'+cont+
 '<p class="grp">① 주인공</p><div class="row2"><button class="btn choice-portrait'+(sel.g==='m'?' sel':'')+'" onclick="setG(\'m\')">'+artImg('student/m0')+'남자 아이</button><button class="btn choice-portrait'+(sel.g==='f'?' sel':'')+'" onclick="setG(\'f\')">'+artImg('student/f0')+'여자 아이</button></div>'+
 '<p class="grp">② 학년 (끝까지 이 학년 문제가 나와요)</p><div class="row">'+[0,1,2,3].map(function(i){return '<button class="btn'+(sel.gr===i?' sel':'')+'" style="text-align:center" onclick="setGr('+i+')">'+GR[i]+'</button>'}).join('')+'</div>'+
@@ -171,7 +185,7 @@ h+='<div class="score"><span>📝 푼 문제 <b>'+st.qTot+'개</b> · 정답률 
 h+='<div class="row"><button class="btn" style="text-align:center" onclick="toggleEdit()">🏠 방 꾸미기</button><button class="btn main" onclick="goLv()">'+N+'학교 시작 ▶</button></div>';
 return h}
 function goLv(){sfx('tap');begin(st);render()}
-function setGr(i){sel.gr=i;sfx('tap');render()}
+function setGr(i){sel.gr=i;sfx('tap');var v=($('nmin')||{}).value;render();if(v)$('nmin').value=v}
 function panelEvent(){
 var ev=st.evt,mgk=miniOf(ev);
 if(mgk&&mgLog(ev.id)===undefined)return panelMini(ev,mgk);
@@ -241,14 +255,32 @@ return h}
 function getCodex(){try{return JSON.parse(localStorage.getItem('grow_endings')||'[]')}catch(x){return []}}
 function saveEnding(k){try{var a=getCodex();if(a.indexOf(k)<0){a.push(k);localStorage.setItem('grow_endings',JSON.stringify(a))}}catch(x){}}
 /* ---------- modal ---------- */
-function showModal(h){$('mbody').innerHTML=h;$('modal').classList.add('on')}
-function closeModal(){$('modal').classList.remove('on');codexOpen=false}
+var modalOpener=null;
+function showModal(h){
+var modal=$('modal');
+if(!modal.classList.contains('on'))modalOpener=document.activeElement;
+$('mbody').innerHTML=h;
+modal.classList.add('on');
+document.querySelector('.wrap').inert=true;
+$('start').inert=true;
+$('mbody').scrollTop=0;
+modal.querySelector('button')?.focus({preventScroll:true});
+}
+function closeModal(){
+var modal=$('modal');
+if(!modal.classList.contains('on'))return;
+modal.classList.remove('on');codexOpen=false;
+document.querySelector('.wrap').inert=false;
+$('start').inert=false;
+if(modalOpener&&modalOpener.isConnected)modalOpener.focus();
+modalOpener=null;
+}
 function openCodex(v){
 if(!v){closeModal();return}
 codexOpen=true;var got=getCodex(),n=got.filter(function(k){return ENDINGS.some(function(e){return e.k===k})}).length;
-showModal('<h2 style="font-family:var(--f-d);font-weight:400;margin:0 0 8px">📖 엔딩 도감 ('+n+'/'+ENDINGS.length+')</h2><ul class="codex">'+ENDINGS.map(function(e){var g=got.indexOf(e.k)>=0;return '<li class="'+(g?'got':'')+'">'+(g?artImg('ending/'+e.k,'codex-thumb'):'')+'<b>'+(g?esc(e.n):'? ? ?')+'</b><span>'+(g?esc(fmt({nm:'주인공',dream:'hum',goal:1,fin:null},e.p[0]).slice(0,40))+'…':'아직 만나지 못한 엔딩')+'</span></li>'}).join('')+'</ul><button class="btn" style="text-align:center" onclick="closeModal()">닫기</button>')}
+showModal('<h2 id="modal-title" style="font-family:var(--f-d);font-weight:400;margin:0 0 8px">📖 엔딩 도감 ('+n+'/'+ENDINGS.length+')</h2><ul class="codex">'+ENDINGS.map(function(e){var g=got.indexOf(e.k)>=0;return '<li class="'+(g?'got':'')+'">'+(g?artImg('ending/'+e.k,'codex-thumb'):'')+'<b>'+(g?esc(e.n):'? ? ?')+'</b><span>'+(g?esc(fmt({nm:'주인공',dream:'hum',goal:1,fin:null},e.p[0]).slice(0,40))+'…':'아직 만나지 못한 엔딩')+'</span></li>'}).join('')+'</ul><button class="btn" style="text-align:center" onclick="closeModal()">닫기</button>')}
 function openHelp(){
-showModal('<h2 style="font-family:var(--f-d);font-weight:400;margin:0 0 4px">❓ 게임 방법</h2><ul>'+
+showModal('<h2 id="modal-title" style="font-family:var(--f-d);font-weight:400;margin:0 0 4px">❓ 게임 방법</h2><ul>'+
 '<li>처음에 고른 <b>학년 문제만</b> 초등·중등·고등 내내 나와요.</li>'+
 '<li>초등·중등·고등에서 <b>12문제씩</b>, 총 36문제를 풀면 엔딩이 나와요. 풀 때마다 국어·수학·영어·탐구 중 영역을 골라요.</li>'+
 '<li>맞히면 영역이 5점, 틀려도 1.5점 올라요. 내 계열의 핵심 영역 점수가 높을수록 좋은 대학에 가요.</li>'+
@@ -270,10 +302,15 @@ function afterQuiz(){sfx('tap');nextAfterQuiz(st);render()}
 function pickChoice(i){sfx('tap');choose(st,i);render()}
 function goNext(){sfx('tap');nextAfterResult(st);render()}
 window.addEventListener('keydown',function(e){
-if(e.key==='Escape'){closeModal();if(edit)toggleEdit();return}
+if($('modal').classList.contains('on')){
+if(e.key==='Escape')closeModal();
+if(e.key==='Tab'){e.preventDefault();$('modal').querySelector('button').focus()}
+return;
+}
+if(e.key==='Escape'){if(edit)toggleEdit();return}
 var tg=e.target&&e.target.tagName;
 if(tg==='INPUT'){if(e.key==='Enter'&&st.phase==='title')startNew();return}
-if($('modal').classList.contains('on')||edit)return;
+if(edit)return;
 if(/^[1-9]$/.test(e.key)){var b=document.querySelectorAll('#panel .choices .btn.choice');var el=b[+e.key-1];if(el&&el.tagName==='BUTTON'){el.click()}return}
 if(e.key==='Enter'||e.key===' '){var m=document.querySelector('#panel .btn.main');if(m&&tg!=='BUTTON'){e.preventDefault();m.click()}}});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#panel')&&!e.target.closest('button')&&!e.target.closest('input'))skipType()});
