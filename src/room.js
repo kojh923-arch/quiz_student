@@ -26,9 +26,9 @@ function QQ(v){return function(){return st.qOk>=v}}
 var CAT=[
 ['storage_bed','수납 침대',28,25,57,'처음부터',null],
 ['study_desk','스터디 책상',28,74,51,'처음부터',null],
-['starter_rug','타원 러그',47,49,77,'처음부터',null],
-['starter_plant','작은 화분',12,83,68,'처음부터',null],
-['starter_picture','풍경 액자',18,71,35,'처음부터',null],
+['starter_rug','타원 러그',47,49,77,'정답 2개 달성',QQ(2)],
+['starter_plant','작은 화분',12,83,68,'정답 5개 달성',QQ(5)],
+['starter_picture','풍경 액자',18,71,35,'초등 여름이 되면',YY(1)],
 ['sitting_chair','좌식 의자',20,63,67,'정답 4개 달성',function(){return st.qOk>=4}],
 ['floor_cushion','방석',24,34,76,'정답 8개 달성',function(){return st.qOk>=8}],
 ['bookcase5','5단 책장',15,89,46,'국어 25 달성',SS('kor',25)],
@@ -47,18 +47,18 @@ var CAT=[
 ['mini_board','미니 보드',20,20,40,'정답 3개',QQ(3)],
 ['memo_clip','메모 집게',13,84,50,'정답 8개',QQ(8)],
 ['study_partition','독서실 가림막',23,52,62,'정답 55개',QQ(55)],
-['stand_lamp','스탠드 조명',9,12,56,'초등 6문제를 풀면',YY(2)],
-['phone_stand','폰 거치대',17,66,47,'초등 9문제를 풀면',YY(3)],
+['stand_lamp','스탠드 조명',9,12,56,'초등 가을이 되면',YY(2)],
+['phone_stand','폰 거치대',17,66,47,'초등 겨울이 되면',YY(3)],
 ['drawer3','서랍장',20,17,50,'중등에 올라가면',YY(4)],
-['wall_pocket','벽걸이 포켓',17,31,30,'초등 3문제를 풀면',YY(1)],
-['eraser_cleaner','지우개 청소기',18,86,44,'중등 4문제를 풀면',YY(5)],
-['full_mirror','전신 거울',13,92,55,'중등 4문제를 풀면',YY(5)],
-['clothes_hanger','옷걸이',19,10,59,'중등 8문제를 풀면',YY(6)],
+['wall_pocket','벽걸이 포켓',17,31,30,'초등 여름이 되면',YY(1)],
+['eraser_cleaner','지우개 청소기',18,86,44,'중등 여름이 되면',YY(5)],
+['full_mirror','전신 거울',13,92,55,'중등 여름이 되면',YY(5)],
+['clothes_hanger','옷걸이',19,10,59,'중등 가을이 되면',YY(6)],
 ['swivel_chair','회전 의자',18,58,70,'고등에 올라가면',YY(7)],
 ['dday_calendar','디데이 달력',20,15,42,'고등에 올라가면',YY(7)],
-['air_purifier','공기청정기',15,50,50,'고등 4문제를 풀면',YY(8)],
-['tumbler_rack','텀블러 건조대',24,60,52,'고등 4문제를 풀면',YY(8)],
-['power_strip_box','멀티탭 박스',24,35,76,'고등 8문제를 풀면',YY(9)],
+['air_purifier','공기청정기',15,50,50,'고등 여름이 되면',YY(8)],
+['tumbler_rack','텀블러 건조대',24,60,52,'고등 여름이 되면',YY(8)],
+['power_strip_box','멀티탭 박스',24,35,76,'고등 가을이 되면',YY(9)],
 ['sitting_ball','짐볼',18,35,82,'체력 40 달성',SS('sta',40)],
 ['mood_lamp','무드 등',16,81,35,'마음 58 달성',SS('men',58)],
 ['acoustic_guitar','어쿠스틱 기타',11,8,66,'마음 65 달성',SS('men',65)],
@@ -82,7 +82,7 @@ CAT.forEach(function(c){c[2]=Math.round(c[2]*(WALLI.indexOf(c[0])>=0?0.68:0.8)*1
 var WEARC={
 'color:lavender':['라벤더 옷','탐구 30 달성',SS('sci',30)],'color:peach':['복숭아색 옷','부모 50 달성',SS('par',50)],
 'color:coral':['산호색 옷','체력 35 달성',SS('sta',35)],'color:white':['흰 옷','국어 35 달성',SS('kor',35)],
-'hat:cap':['야구모자','체력 40 달성',SS('sta',40)],'hat:headphone':['헤드폰','영어 30 달성',SS('eng',30)],'hat:beanie':['털모자','중등 8문제를 풀면',YY(6)],
+'hat:cap':['야구모자','체력 40 달성',SS('sta',40)],'hat:headphone':['헤드폰','영어 30 달성',SS('eng',30)],'hat:beanie':['털모자','중등 가을이 되면',YY(6)],
 'hat:leaf':['새싹','탐구 20 달성',SS('sci',20)],'hat:wizard':['마법사 모자','수학 40 달성',SS('mat',40)],'hat:cat':['고양이 귀','친구 50 달성',SS('fri',50)],
 'hat:bear':['곰돌이 귀','부모 50 달성',SS('par',50)],'hat:crown':['왕관','엔딩 「꿈꾸던 합격」',null,'perfect'],
 'glasses:round':['동그란 안경','지식 합계 100',function(){return KN()>=100}],'glasses:heart':['하트 선글라스','친구 60 달성',SS('fri',60)],
@@ -118,6 +118,8 @@ R.wallPattern=R.wallPattern||'stripe';R.floorPattern=R.floorPattern||'wood';
 roomSave();
 }
 function freshRoom(){
+/* 새 이야기는 침대와 책상만 있는 방에서 시작해요 */
+R.own={storage_bed:1,study_desk:1};R.put=['storage_bed','study_desk'].map(dfPut);R.avatar={x:51,y:83};
 if(!R.custom)R.look=dfLook(sel.g);
 roomSave();
 }
@@ -275,6 +277,10 @@ actor=artImg('student/'+sel.g+'0','full-student');
 var motif=motifOf(st.evt);
 key='event/'+motif;eventId=st.evt.id;motion=EVENT_ANIM[motif];label=st.evt.title;
 actor=paintedAvatar(stageLook(),st.g,Math.min(2,st.lv),motion==='rain'?'sad':'idle');
+}else if((st.phase==='quiz'||st.phase==='quizres')&&st.qctx&&st.qctx.pl){
+key='event/class';actor=paintedAvatar(stageLook(),st.g,Math.min(2,st.lv),st.phase==='quiz'?'study':(st.qres.ok?'cheer':'sad'));eventId=st.phase+(st.qres?st.qres.ok:'');
+}else if(st.phase==='report'){
+key='season/'+st.rep.sm;motion=st.rep.win?'confetti':'petals';eventId='rep'+st.rep.lv;actor=paintedAvatar(stageLook(),st.g,Math.min(2,st.lv),st.rep.win?'cheer':'idle');
 }else if(st.phase==='lvup'){
 key='ending/graduation';motion='confetti';
 label=LVN[st.lv-1]+' 졸업';
@@ -399,7 +405,7 @@ function setETab(t){eTab=t;sfx('tap');refreshRoom()}
 function setWG(g){wGroup=g;sfx('tap');refreshRoom()}
 function setWall(c){R.wall=c;R.theme=null;roomSave();refreshRoom()}
 function setFloor(c){R.floor=c;R.theme=null;roomSave();refreshRoom()}
-function resetRoom(){R.put=Object.keys(START_POS).map(dfPut);R.avatar={x:51,y:83};selId=null;roomSave();sfx('tap');refreshRoom()}
+function resetRoom(){R.put=Object.keys(START_POS).filter(function(i){return R.own[i]}).map(dfPut);R.avatar={x:51,y:83};selId=null;roomSave();sfx('tap');refreshRoom()}
 function wearOpt(g,k){
 if(!R.custom&&st.phase==='title')R.look=dfLook(sel.g);
 var id=g+':'+k;

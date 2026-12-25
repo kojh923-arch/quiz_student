@@ -10,7 +10,6 @@ snack:{ico:'🍗',name:'간식 타임',how:'맛있는 간식을 터치하세요.
 card:{ico:'🃏',name:'짝 맞추기 카드',how:'같은 그림 두 장을 찾아 모두 뒤집으세요. 적게 뒤집을수록 별이 많아요!',rw:{sci:[1,2,4],kor:[0,1,2],men:[0,1,1]}}};
 var MGI={run:'flag',spell:'pencil',vocab:'book',calc:'calc',cap:'cap',star:'star',snack:'drum',card:'planet'};
 var MG_MAP={e3:'run',r_sports:'run',a3:'spell',r_english:'vocab',a7:'calc',r_exam1:'calc',r_mock:'calc',e4:'cap',e9:'star',fin:'star',r_allnight:'star',r_snack:'snack',a4:'snack',r_cheer:'snack',r_read:'card',r_hobby:'card',e5:'card',r_trip:'card'};
-var MG_BREAK=['snack','card','star'];
 var mgCur=null,mgTimers=[],mgRaf=0,mgDone=null;
 function miniOf(ev){return ev&&MG_MAP[ev.id]||''}
 function mgLog(id){return st.f['mgs_'+id]}
@@ -23,16 +22,6 @@ var g=MGD[k];
 return '<p class="tag ev">🎮 미니게임 도전!</p><h2 class="mg-h2">'+pxImg(MGI[k],36)+' '+g.name+'</h2>'+paras(g.how)+'<p class="sub" style="font-size:13px">잘하면 능력치 보너스를 받아요. (건너뛰어도 괜찮아요)</p><div class="row"><button class="btn ghost" onclick="mgSkip()">건너뛰기</button><button class="btn main" onclick="mgPlay(\''+k+'\')">시작! ▶</button></div>'}
 function mgSkip(){sfx('tap');if(st.evt)st.f['mgs_'+st.evt.id]=-1;render()}
 function mgPlay(k){sfx('tap');mgCur={k:k,ev:st.evt?st.evt.id:'',brk:0};mgOpen(k)}
-function mgBreak(){
-if(st.phase!=='act')return;
-var key='brk'+st.lv*100+st.qn;if(st.f[key])return;
-var k=MG_BREAK[Math.floor(Math.random()*MG_BREAK.length)];
-sfx('tap');mgCur={k:k,ev:'',brk:key};mgOpen(k)}
-function mgBreakBtn(){
-if(st.phase!=='act')return '';
-var key='brk'+st.lv*100+st.qn;
-if(st.f[key])return '';
-return '<button class="btn ghost" style="margin-top:8px" onclick="mgBreak()">☕ 쉬는 시간 미니게임 (스트레스↓)</button>'}
 function mgOpen(k){
 mgClear();
 var o=document.getElementById('mg');if(o)o.remove();
@@ -44,9 +33,9 @@ function mgCount(go){
 var b=document.getElementById('mgb'),n=3;
 b.innerHTML='<div class="mg-cd">'+n+'</div><p class="mg-how">'+esc(MGD[mgCur.k].how)+'</p>';
 mgI(function(){n--;var c=b.querySelector('.mg-cd');if(n<=0){mgClear();go();return}if(c)c.textContent=n;sfx('tap')},900)}
-function mgQuit(){mgClear();var o=document.getElementById('mg');if(o)o.remove();if(mgCur&&mgCur.ev&&st.evt)st.f['mgs_'+mgCur.ev]=-1;mgCur=null;render()}
+function mgQuit(){if(mgCur&&mgCur.done){mgEnd();return}mgClear();var o=document.getElementById('mg');if(o)o.remove();if(mgCur&&mgCur.ev&&st.evt)st.f['mgs_'+mgCur.ev]=-1;mgCur=null;render()}
 function mgFinish(stars,msg){
-mgClear();
+mgClear();mgCur.done=1;
 var k=mgCur.k,rw=MGD[k].rw,d={},ch,b=document.getElementById('mgb');
 for(var key in rw)if(rw[key][stars]||stars>0)d[key]=rw[key][stars];
 if(stars===0){d={men:1}}
@@ -56,7 +45,7 @@ if(mgCur.brk)st.f[mgCur.brk]=1;
 if(stars>=3)st.f.mgStar3=(st.f.mgStar3||0)+1;
 sfx(stars>=2?'fan':(stars===1?'ok':'no'));
 b.innerHTML='<div class="mg-res">'+mgStarsHtml(stars)+'<h3>'+['아쉬워요','좋아요!','멋져요!','완벽해요!'][stars]+'</h3><p>'+esc(msg||'')+'</p><div class="chips">'+chips(ch)+'</div><button class="btn main" onclick="mgEnd()">계속하기 ▶</button></div>'}
-function mgEnd(){sfx('tap');mgClear();var o=document.getElementById('mg');if(o)o.remove();mgCur=null;render()}
+function mgEnd(){sfx('tap');mgClear();var o=document.getElementById('mg');if(o)o.remove();var pl=mgCur&&mgCur.place;mgCur=null;if(pl)doAct(st,pl);render()}
 function mgSc(t){var e=document.getElementById('mgs');if(e)e.textContent=t}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function mgShuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
