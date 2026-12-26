@@ -123,15 +123,19 @@ R.own={storage_bed:1,study_desk:1};R.put=['storage_bed','study_desk'].map(dfPut)
 if(!R.custom)R.look=dfLook(sel.g);
 roomSave();
 }
-function roomSave(){try{localStorage.setItem('grow_room',JSON.stringify(R))}catch(x){}}
+var undoQ=[],undoLast='';
+function snapRoom(){return JSON.stringify({put:R.put,avatar:R.avatar,look:R.look,wall:R.wall,floor:R.floor,wallPattern:R.wallPattern,floorPattern:R.floorPattern,theme:R.theme})}
+function undoRoom(){if(!undoQ.length)return;Object.assign(R,JSON.parse(undoQ.pop()));undoLast=snapRoom();selId=null;sfx('tap');try{localStorage.setItem('grow_room',JSON.stringify(R))}catch(x){}refreshRoom()}
+function newCount(){return Object.keys(R.nw||{}).length}
+function roomSave(){if(typeof edit!=='undefined'&&edit){var s=snapRoom();if(s!==undoLast){if(undoLast)undoQ.push(undoLast);if(undoQ.length>30)undoQ.shift();undoLast=s}}try{localStorage.setItem('grow_room',JSON.stringify(R))}catch(x){}}
 function wearName(id){return WEARC[id]?WEARC[id][0]:id}
 function nameOf(id){return CI[id]?CI[id][1]:wearName(id)}
 function giveItem(id,msg){
 if(R.own[id])return false;R.own[id]=1;
-if(CI[id]){toastQ.push('🎁 「'+CI[id][1]+'」을 받았어요. 방 꾸미기에서 놓을 수 있어요.')}
+if(CI[id]){toastQ.push({i:'item/'+id,t:CI[id][1],s:'내 방에 놓을 수 있어요'});R.nw=R.nw||{};R.nw[id]=1}
 else{var p=id.split(':'),g=p[0];
-if(g!=='color'&&R.look[g]==='none'){R.look[g]=p[1];toastQ.push('🎁 「'+WEARC[id][0]+'」을(를) 얻어 착용했어요 · '+msg)}
-else toastQ.push('🎁 새 옷 「'+WEARC[id][0]+'」 · '+msg+' (옷장에서 입어 보세요)')}
+if(g!=='color'&&R.look[g]==='none'){R.look[g]=p[1];toastQ.push({w:1,t:WEARC[id][0],s:'새 옷을 입었어요!'})}
+else toastQ.push({w:1,t:WEARC[id][0],s:'옷장에서 입어 보세요'});R.nw=R.nw||{};R.nw[id]=1}
 return true}
 function checkUnlocks(){
 if(!R)return;var ch=false;
@@ -142,7 +146,9 @@ function endRewards(key){
 var l=ENDREW[key]||[],ch=false;
 l.forEach(function(id){var m=CI[id]?CI[id][5]:WEARC[id][1];if(giveItem(id,m))ch=true});
 if(ch)roomSave()}
-function lockText(id){return CI[id]?CI[id][5]:WEARC[id][1]}
+/* 잠긴 물건 조건을 쉬운 말로 */
+function easyLock(t){return String(t).replace(/^정답 (\d+)개( 달성)?$/,'문제 $1개 맞히기').replace(/^지식 합계 (\d+)$/,'네 과목 합쳐 $1점').replace(/^(국어|수학|영어|탐구|체력|마음|부모|친구) (\d+) 달성$/,'$1 $2점 되기')}
+function lockText(id){return easyLock(CI[id]?CI[id][5]:WEARC[id][1])}
 /* ---------- 캐릭터 ---------- */
 function stageLook(){
 var look=st.phase==='title'&&!R.custom?dfLook(sel.g):R.look;
@@ -330,15 +336,16 @@ var rm=$('room');rm.style.setProperty('--wall',R.wall);rm.style.setProperty('--f
 rm.classList.toggle('editing',!!edit);
 rm.dataset.wallPattern=R.wallPattern;
 rm.dataset.floorPattern=R.floorPattern;
-drawWindow();drawItems();drawMini();drawScene();drawStudy();
+drawWindow();drawItems();drawMini();drawScene();drawStudy();drawTool();
 var fx=$('fx');if((st.phase==='slice')||(st.phase==='lvup')||(st.phase==='end'&&endingOf(st.endKey).ok)){if(!fx.firstChild){var h='';for(var i=0;i<18;i++)h+='<i style="left:'+(i*5.5+2)+'%;animation-delay:'+((i*0.37)%3)+'s;animation-duration:'+(3+(i%4)*0.6)+'s">'+['🎉','✨','🌟','🎊'][i%4]+'</i>';fx.innerHTML=h}}else fx.innerHTML=''}
 function showToast(){
 var t=$('toast');if(!toastQ.length)return;
-t.textContent=toastQ.slice(0,2).join('\n');toastQ=toastQ.slice(2);
+var a=toastQ.splice(0,typeof toastQ[0]==='object'?1:2),x=a[0];
+t.innerHTML=typeof x==='object'?'<span class="tp">'+(x.i?artImg(x.i):ico(x.l?'lock':'album',44))+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span>'+(x.l?'':'<em>NEW</em>'):'<span><b>'+esc(a.join(' '))+'</b></span>';
 t.classList.remove('on');void t.offsetWidth;t.classList.add('on');
-clearTimeout(showToast.tm);showToast.tm=setTimeout(function(){t.classList.remove('on');if(toastQ.length)setTimeout(showToast,300)},3800)}
+clearTimeout(showToast.tm);showToast.tm=setTimeout(function(){t.classList.remove('on');if(toastQ.length)setTimeout(showToast,250)},2600)}
 /* ---------- 꾸미기 상태 ---------- */
-var edit=false,selId=null,eTab='furn',wGroup='outfit',fGroup='all';
+var edit=false,selId=null,eTab='floor',wGroup='outfit',fGroup='floor';
 function putOf(id){for(var i=0;i<R.put.length;i++)if(R.put[i].id===id)return R.put[i];return null}
 function togglePut(id){
 if(!R.own[id])return;
@@ -358,10 +365,10 @@ selId=id;refreshRoom();
 function refreshRoom(){
 drawRoom();
 if(!edit)return;
-var panel=$('panel'),old=panel.querySelector('.cards'),offset=old?old.scrollTop:0;
+var panel=$('panel'),old=panel.querySelector('.tray'),offset=old&&old.dataset.t===eTab+wGroup?old.scrollTop:0;
 var active=document.activeElement,control=active&&panel.contains(active)?active.getAttribute('onclick'):null;
 panel.innerHTML=panelEdit();
-var cards=panel.querySelector('.cards');if(cards)cards.scrollTop=offset;
+var tray=panel.querySelector('.tray');if(tray)tray.scrollTop=offset;
 if(control){
 var next=Array.from(panel.querySelectorAll('button')).find(function(el){return el.getAttribute('onclick')===control});
 if(next)next.focus({preventScroll:true});
@@ -399,9 +406,8 @@ function changePattern(kind,value){R[kind+'Pattern']=value;R.theme=null;roomSave
 function toggleEdit(){
 if(st.phase==='quiz'||st.phase==='quizres'){toastQ.push('문제를 푸는 중에는 방을 꾸밀 수 없어요');showToast();return}
 if(st.phase==='end'&&!edit){}
-edit=!edit;selId=null;sfx('tap');render();
-if(edit){try{var fr=document.querySelector('.frame');window.scrollTo({top:Math.max(0,fr.offsetTop-6),behavior:'smooth'})}catch(x){}}}
-function setETab(t){eTab=t;sfx('tap');refreshRoom()}
+edit=!edit;selId=null;undoQ=[];undoLast=edit?snapRoom():'';if(!edit){R.nw={};roomSave()}sfx('tap');render();window.scrollTo(0,0)}
+function setETab(t){eTab=t;if(['floor','surface','wall','pet'].indexOf(t)>=0)fGroup=t;selId=null;sfx('tap');refreshRoom()}
 function setWG(g){wGroup=g;sfx('tap');refreshRoom()}
 function setWall(c){R.wall=c;R.theme=null;roomSave();refreshRoom()}
 function setFloor(c){R.floor=c;R.theme=null;roomSave();refreshRoom()}
@@ -409,65 +415,56 @@ function resetRoom(){R.put=Object.keys(START_POS).filter(function(i){return R.ow
 function wearOpt(g,k){
 if(!R.custom&&st.phase==='title')R.look=dfLook(sel.g);
 var id=g+':'+k;
-if(WEARC[id]&&!R.own[id]){toastQ.push('🔒 '+lockText(id));showToast();return}
+if(WEARC[id]&&!R.own[id]){toastQ.push({l:1,t:nameOf(id),s:lockText(id)});showToast();return}
 R.look[g]=k;R.custom=1;roomSave();sfx('tap');refreshRoom()}
-var WGROUPS=[['outfit','옷 스타일'],['hair','💇 머리'],['hairColor','🎨 머리색'],['skin','🙂 피부'],['color','👕 옷 색'],['hat','🎀 머리 장식'],['glasses','👓 안경'],['hand','✋ 손에 든 것']];
+var WGROUPS=[['outfit','옷'],['color','옷 색'],['hair','머리'],['hairColor','머리색'],['hat','모자'],['glasses','안경'],['hand','손'],['skin','피부']];
 function wearCards(g){
 var cur=stageLook()[g],g2=(st.phase==='title'?sel.g:st.g);
 return MMO[g].map(function(o){
 var id=g+':'+o[0],lk=WEARC[id]&&!R.own[id],L=stageLook();L[g]=o[0];
 var on=(cur===o[0])||(g==='color'&&!cur&&((g2==='f'&&o[0]==='pink')||(g2!=='f'&&o[0]==='sky')));
 var thumb=paintedAvatar(L,g2,st.phase==='title'?0:Math.min(2,st.lv),'idle');
-return '<button class="wc'+(on?' on':'')+(lk?' lk':'')+'" onclick="wearOpt(\''+g+'\',\''+o[0]+'\')">'+(lk?'<span class="lock">🔒</span>':'')+'<span class="mms thumb">'+thumb+'</span><b>'+esc(o[1])+'</b>'+(lk?'<small>'+esc(lockText(id))+'</small>':'')+'</button>'}).join('')}
-var FGROUPS=[['all','전체'],['floor','가구'],['surface','소품'],['wall','벽 장식'],['pet','반려동물']];
+return '<button class="wc'+(on?' on':'')+(lk?' lk':'')+'" onclick="wearOpt(\''+g+'\',\''+o[0]+'\')">'+(lk?'<span class="lock">'+ico('lock',26)+'</span>':R.nw&&R.nw[id]?'<em class="nw">NEW</em>':'')+'<span class="mms thumb">'+thumb+'</span><b>'+esc(o[1])+'</b>'+(lk?'<small>'+esc(lockText(id))+'</small>':'')+'</button>'}).join('')}
 function itemGroup(id){
 return id.indexOf('pet_')===0?'pet':WALLI.indexOf(id)>=0?'wall':SMALLI.indexOf(id)>=0?'surface':'floor';
 }
 function furnCards(){
-var ids=CAT.map(function(c){return c[0]}).filter(function(id){return fGroup==='all'||itemGroup(id)===fGroup});
-var own=ids.filter(function(i){return R.own[i]}),lock=ids.filter(function(i){return !R.own[i]});
-return own.concat(lock).map(function(id){
+var ids=CAT.map(function(c){return c[0]}).filter(function(id){return itemGroup(id)===fGroup}),nw=R.nw||{};
+var own=ids.filter(function(i){return R.own[i]}).sort(function(a,b){return (nw[b]?1:0)-(nw[a]?1:0)}),lock=ids.filter(function(i){return !R.own[i]});
+var card=function(id){
 var c=CI[id],o=!!R.own[id],p=putOf(id);
-return '<button class="fc'+(o?'':' lk')+(p?' on':'')+(selId===id?' active':'')+'" onclick="'+(p?'selItem(\''+id+'\')':o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+esc(c[1])+'</b><small>'+(o?(p?'선택하기':'놓기'):'🔒 '+esc(c[5]))+'</small></button>';
-}).join('');
+return '<button class="fc'+(o?'':' lk')+(p?' on':'')+(selId===id?' active':'')+'" aria-label="'+esc(c[1])+(o?(p?', 방에 있음':', 놓기'):', 잠김: '+esc(c[5]))+'" onclick="'+(p?'selItem(\''+id+'\')':o?'togglePut(\''+id+'\')':'lockMsg(\''+id+'\')')+'"><img src="'+ART['item/'+id]+'" alt="" draggable="false"><b>'+esc(c[1])+'</b>'+(o?(p?'<i class="ck">'+ico('check',18)+'</i>':''):'<small>'+esc(easyLock(c[5]))+'</small>')+(nw[id]?'<em class="nw">NEW</em>':'')+'</button>'};
+return (own.length?'<div class="cards">'+own.map(card).join('')+'</div>':'<p class="empty">아직 없어요. 아래 물건을 모아 보세요!</p>')+
+(lock.length?'<p class="th">'+ico('lock',22)+'앞으로 모을 물건</p><div class="cards">'+lock.map(card).join('')+'</div>':'');
 }
-function lockMsg(id){toastQ.push('🔒 '+lockText(id));showToast();sfx('tap')}
-function picker(options, current, action){
-return '<div class="chips-row">'+options.map(function(o){
-return '<button class="chipb'+(current===o[0]?' on':'')+'" aria-pressed="'+(current===o[0])+'" onclick="'+action+'(\''+o[0]+'\')">'+o[1]+'</button>';
-}).join('')+'</div>';
-}
-function moveControls(){
-var p=putOf(selId),who=selId==='avatar';
-if(!p&&!who)return '';
-return '<div class="seltool"><b>'+(who?'주인공 위치':esc(CI[p.id][1]))+'</b><div class="room-moves">'+
-[[-3,0,'←','왼쪽'],[0,-3,'↑','위'],[0,3,'↓','아래'],[3,0,'→','오른쪽']].map(function(d){
-return '<button class="btn sm" onclick="moveSelected('+d[0]+','+d[1]+')" aria-label="'+d[3]+'으로 이동">'+d[2]+'</button>';
-}).join('')+'</div>'+
-(p?'<button class="btn sm" onclick="turnSel()">'+(TURNI.indexOf(p.id)>=0?'방향 돌리기':'좌우 뒤집기')+'</button><button class="btn sm" onclick="removeSel()">치우기</button>':'')+'</div>';
-}
+function lockMsg(id){toastQ.push({l:1,t:nameOf(id),s:lockText(id)});showToast();sfx('tap')}
+/* 고른 물건 바로 위에 뜨는 버튼 */
+function drawTool(){
+var t=$('rtool');if(!t)return;var p=putOf(selId);
+if(!edit||!selId||(selId!=='avatar'&&!p)||drawTool.hide){t.className='rtool';return}
+var el=selId==='avatar'?$('mm'):$('items').querySelector('[data-id="'+selId+'"]'),fr=$('room').getBoundingClientRect(),b=el.getBoundingClientRect();
+t.innerHTML=(p?'<button onclick="turnSel()">'+ico('turn',28)+'<span>돌리기</span></button><button onclick="removeSel()">'+ico('box',28)+'<span>치우기</span></button>':'')+'<button class="ok" onclick="selItem(null)">'+ico('check',24)+'<span>됐어요</span></button>';
+t.className='rtool on';
+var w=t.offsetWidth,h=t.offsetHeight,x=b.left-fr.left+b.width/2-w/2,y=b.top-fr.top-h-8;if(y<6)y=b.bottom-fr.top+8;
+t.style.left=clamp(x,6,Math.max(6,fr.width-w-6))+'px';t.style.top=clamp(y,6,Math.max(6,fr.height-h-6))+'px'}
+var ETABS=[['floor','가구','item/study_desk'],['surface','소품','item/stand_lamp'],['wall','벽 장식','item/design_frame'],['pet','동물','item/pet_shiba'],['wear','옷장',''],['color','벽지','']];
 function panelEdit(){
-var tabs='<div class="tabs t3">'+[['furn','가구 배치'],['wear','옷장'],['color','벽지·바닥']].map(function(t){
-return '<button class="tab'+(eTab===t[0]?' on':'')+'" aria-pressed="'+(eTab===t[0])+'" onclick="setETab(\''+t[0]+'\')">'+t[1]+'</button>';
-}).join('')+'</div>';
-var h='<div class="qh"><h2>내 방 꾸미기</h2><button class="btn ghost sm" onclick="toggleEdit()">완료 ✔</button></div>'+tabs;
-if(eTab==='furn'){
-var count=CAT.filter(function(c){return R.own[c[0]]}).length;
-h+='<p class="sub">방에서 가구나 주인공을 끌어 옮겨 보세요. 작은 소품은 책상 가까이에 놓으면 위에 올라가요.</p>'+
-'<div class="qh"><span class="sub">가구 '+count+'/'+CAT.length+'</span><button class="chipb" onclick="selItem(\'avatar\')">주인공 위치</button></div>'+
-moveControls()+picker(FGROUPS,fGroup,'setFGroup')+'<div class="cards">'+furnCards()+'</div>'+
-'<button class="btn ghost sm" onclick="resetRoom()">기본 배치로 돌리기</button>';
-}else if(eTab==='wear'){
-h+=picker(WGROUPS,wGroup,'setWG')+'<div class="cards w">'+wearCards(wGroup)+'</div>';
-}else{
-h+='<p class="grp">방 분위기</p>'+picker(ROOM_THEMES,R.theme,'setTheme')+
-'<p class="grp">벽지 무늬</p>'+picker([['plain','단색'],['stripe','줄무늬'],['check','격자']],R.wallPattern,"chooseWallPattern")+
-'<div class="sws">'+WALLC.map(function(c,i){return '<button class="sw'+(R.wall===c?' on':'')+'" style="background:'+c+'" onclick="setWall(\''+c+'\')" aria-label="벽지 색 '+(i+1)+'"></button>'}).join('')+'</div>'+
-'<p class="grp">바닥 무늬</p>'+picker([['wood','나무 바닥'],['parquet','격자 마루']],R.floorPattern,"chooseFloorPattern")+
-'<div class="sws">'+FLOORC.map(function(c,i){return '<button class="sw'+(R.floor===c?' on':'')+'" style="background:'+c+'" onclick="setFloor(\''+c+'\')" aria-label="바닥 색 '+(i+1)+'"></button>'}).join('')+'</div>';
-}
-return h;
-}
+var n=CAT.filter(function(c){return R.own[c[0]]}).length,nw=R.nw||{},h='<div class="eh"><button class="bk" onclick="undoRoom()" '+(undoQ.length?'':'disabled ')+'aria-label="되돌리기">'+ico('undo',26)+'</button><div class="col"><span>모은 물건 <b>'+n+'</b> / '+CAT.length+'</span><i><u style="width:'+n/CAT.length*100+'%"></u></i></div><button class="btn main fin" onclick="toggleEdit()">다 꾸몄어요</button></div>';
+h+='<div class="etabs" role="tablist">'+ETABS.map(function(t){
+var dot=Object.keys(nw).some(function(id){return CI[id]?itemGroup(id)===t[0]:t[0]==='wear'});
+var pic=t[2]?artImg(t[2]):t[0]==='wear'?'<span class="tw1">'+paintedAvatar(stageLook(),st.phase==='title'?sel.g:st.g,Math.min(2,st.lv),'idle')+'</span>':'<span class="sw2" style="--a:'+R.wall+';--b:'+R.floor+'"></span>';
+return '<button role="tab" class="et'+(eTab===t[0]?' on':'')+'" aria-selected="'+(eTab===t[0])+'" onclick="setETab(\''+t[0]+'\')">'+pic+'<b>'+t[1]+'</b>'+(dot?'<em></em>':'')+'</button>'}).join('')+'</div>';
+if(eTab==='wear')h+='<div class="subt">'+WGROUPS.map(function(g){return '<button class="chipb'+(wGroup===g[0]?' on':'')+'" aria-pressed="'+(wGroup===g[0])+'" onclick="setWG(\''+g[0]+'\')">'+g[1]+'</button>'}).join('')+'</div>';
+h+='<div class="tray" data-t="'+eTab+wGroup+'">';
+if(eTab==='wear')h+='<div class="cards w">'+wearCards(wGroup)+'</div>';
+else if(eTab==='color'){
+h+='<p class="th">방 분위기</p><div class="cards two">'+ROOM_THEMES.map(function(t){return '<button class="thm'+(R.theme===t[0]?' on':'')+'" aria-pressed="'+(R.theme===t[0])+'" onclick="setTheme(\''+t[0]+'\')"><span class="mini '+t[4]+'" style="--a:'+t[2]+';--b:'+t[3]+'"></span><b>'+t[1]+'</b></button>'}).join('')+'</div>'+
+'<p class="th">벽 색</p>'+sws(WALLC,R.wall,'setWall','벽')+'<div class="subt">'+[['plain','민무늬'],['stripe','줄무늬'],['check','체크']].map(function(o){return pbtn(o,R.wallPattern,'chooseWallPattern')}).join('')+'</div>'+
+'<p class="th">바닥 색</p>'+sws(FLOORC,R.floor,'setFloor','바닥')+'<div class="subt">'+[['wood','나무'],['parquet','격자']].map(function(o){return pbtn(o,R.floorPattern,'chooseFloorPattern')}).join('')+'</div>';
+}else h+=furnCards()+(eTab==='floor'?'<button class="btn ghost" onclick="resetRoom()">처음 모습으로</button>':'');
+return h+'</div>'}
+function pbtn(o,c,f){return '<button class="chipb'+(c===o[0]?' on':'')+'" aria-pressed="'+(c===o[0])+'" onclick="'+f+'(\''+o[0]+'\')">'+o[1]+'</button>'}
+function sws(a,c,f,n){return '<div class="sws">'+a.map(function(x,i){return '<button class="sw'+(c===x?' on':'')+'" style="background:'+x+'" onclick="'+f+'(\''+x+'\')" aria-pressed="'+(c===x)+'" aria-label="'+n+' 색 '+(i+1)+'"></button>'}).join('')+'</div>'}
 function chooseWallPattern(k){changePattern('wall',k)}
 function chooseFloorPattern(k){changePattern('floor',k)}
 /* 터치·마우스 드래그 */
@@ -475,7 +472,7 @@ function chooseFloorPattern(k){changePattern('floor',k)}
 var drag=null;
 document.addEventListener('pointerdown',function(e){
 if(!edit||drag||e.button!==0)return;
-var hit=e.target.closest&&e.target.closest('.ri,#mm');if(!hit)return;
+var hit=e.target.closest&&e.target.closest('.ri,#mm');if(!hit){if(selId&&e.target.closest&&e.target.closest('#room'))selItem(null);return}
 var id=hit=== $('mm')?'avatar':hit.dataset.id;
 var p=id==='avatar'?R.avatar:putOf(id);if(!p)return;
 var r=$('room').getBoundingClientRect(),pos=stagePos(p);
@@ -490,7 +487,7 @@ try{hit.setPointerCapture(e.pointerId)}catch(x){}
 document.addEventListener('pointermove',function(e){
 if(!drag||e.pointerId!==drag.pointer)return;
 if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
-drag.moved=true;
+drag.moved=true;if(!drawTool.hide){drawTool.hide=1;drawTool()}
 var r=drag.rect,p=drag.p,x=(e.clientX-r.left)/r.width*100-drag.ox,y=(e.clientY-r.top)/r.height*100-drag.oy;
 if(drag.id==='avatar'){
 Object.assign(p,floorOrWall('avatar',x,y,true));
@@ -506,8 +503,11 @@ if(el)el.style.cssText='width:'+CI[q.id][2]+'%;'+placeStyle(q);
 function finish(e){
 if(!drag||e.pointerId!==drag.pointer)return;
 if(e.type==='pointercancel')Object.assign(drag.p,{table:null,dx:0,dy:0},drag.original);
-drag=null;roomSave();refreshRoom();
+drag=null;drawTool.hide=0;R.hinted=1;roomSave();refreshRoom();
 }
+document.addEventListener('keydown',function(e){
+if(!edit||$('modal').classList.contains('on'))return;var m={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
+if(m&&selId){e.preventDefault();moveSelected(m[0],m[1])}else if(e.key==='Escape'){if(selId)selItem(null);else toggleEdit()}});
 document.addEventListener('pointerup',finish);
 document.addEventListener('pointercancel',finish);
 document.addEventListener('click',function(e){

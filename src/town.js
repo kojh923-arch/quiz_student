@@ -77,7 +77,7 @@ sizeTown();townHud();if(first){W.msg={t:0,s:LVN[st.lv]+' '+SEA[st.sm]+' 학기',
 function townOff(){W.on=false;W.path=null;closeSheet(1)}
 function sizeTown(){
 var c=$('tcv');if(!c)return;var fr=document.querySelector('.frame'),w=fr.clientWidth,dpr=Math.min(3,window.devicePixelRatio||1);
-var h=Math.round(clamp(window.innerHeight-(window.innerHeight<720?238:262),300,w*1.32));
+var sw=$('statwin').offsetHeight,h=Math.round(clamp(window.innerHeight-fr.offsetTop-sw-40,270,w*1.36));
 $('town').style.height=h+'px';
 W.S=Math.max(1,Math.round(w*dpr/232));c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px';W.dpr=dpr;W.vw=c.width/W.S;W.vh=c.height/W.S}
 window.addEventListener('resize',function(){if(W.on)sizeTown()});
@@ -117,7 +117,7 @@ var L=TALK[c.w];c.say={s:L[(c.ti=((c.ti===undefined?Math.floor(Math.random()*3):
 if(!st.talk[c.w]){st.talk[c.w]=1;applyD(st,c.w==='teacher'?{men:1}:{fri:1});W.fly=W.fly||[];W.fly.push({x:c.x,y:c.y+14,t:0,s:c.w==='teacher'?'마음 +1':'친구 +1'});prevS=null;statRefresh();saveGame()}
 return}
 openPlace(n.p.k)}
-function statRefresh(){$('sg').innerHTML=stat8();$('b-str').style.width=st.s.str+'%';$('strlv').textContent=strWord(st.s.str)+' '+Math.round(st.s.str);prevS=Object.assign({},st.s)}
+function statRefresh(){$('sg').innerHTML=stat8();strBar();prevS=Object.assign({},st.s)}
 /* ---------- 그리기 ---------- */
 function drawTown(){
 var c=$('tcv'),x=c.getContext('2d'),S=W.S,vw=W.vw,vh=W.vh,q=st.q;
@@ -193,6 +193,7 @@ window.addEventListener('blur',function(){W.keys={}})}
 function slotDots(n,t){var h='';for(var i=0;i<t;i++)h+='<u class="'+(i<n?'on':'')+'"></u>';return h}
 function townHud(){
 $('thud').innerHTML='<span class="hs">공부 '+slotDots(st.slS,STUDY_N)+'</span><span class="hf">자유 '+slotDots(st.slF,FREE_N)+'</span>';
+$('troom').innerHTML=artImg('item/storage_bed')+'<b>내 방</b>'+(newCount()?'<em>'+newCount()+'</em>':'');
 var e=$('tend'),ov=semOver(st);e.style.display=ov?'block':'none';if(ov)$('tact').className='tact'}
 function closeSheet(q){W.sheet=null;var s=$('sheet');if(s){s.className='sheet';s.innerHTML=''}if(!q)sfx('tap')}
 function fx(d){return Object.keys(d).map(function(k){var v=d[k],g=k==='str'?v<0:v>0;return '<i class="'+(g?'g':'b')+'">'+LB[k]+' '+(v>0?'+':'')+v+'</i>'}).join('')}
@@ -207,7 +208,7 @@ else{var A={field:[['run','운동장 달리기','','run']],snack:[['play','친�
 h+='<p>'+{field:'땀을 흘리면 머리가 맑아져요.',snack:'친구와 친해지면 문제 풀 때 힌트를 얻어요.',park:'마음이 튼튼하면 틀려도 한 번 더 도전해요.',home:'쉬고, 이야기하고, 방도 꾸며요.'}[k]+'</p>';
 if(full2)h+='<p class="full">이번 학기 자유 시간을 다 썼어요.</p>';
 else A.forEach(function(a){h+='<button class="btn sp" onclick="goFree(\''+a[0]+'\',\''+a[3]+'\')"><b>'+a[1]+(a[3]?' <em>미니게임</em>':'')+'</b><span>'+fx(ACT[a[0]].d)+'</span></button>'});
-if(k==='home')h+='<button class="btn ghost" onclick="closeSheet(1);toggleEdit()">방 꾸미기 (시간을 쓰지 않아요)</button>'}
+if(k==='home')h+='<button class="btn deco" onclick="closeSheet(1);toggleEdit()">'+artImg('item/storage_bed')+'<span><b>내 방 꾸미기</b><small>시간을 쓰지 않아요</small></span>'+(newCount()?'<em>새 물건 '+newCount()+'</em>':'')+'</button>'}
 var s2=$('sheet');s2.innerHTML=h;s2.className='sheet on'}
 function goStudy(b,k){closeSheet(1);sfx('tap');doAct(st,b,k);render()}
 function goFree(a,m){closeSheet(1);sfx('tap');if(m){mgCur={k:m,ev:'',brk:0,place:a};mgOpen(m)}else{doAct(st,a);render()}}

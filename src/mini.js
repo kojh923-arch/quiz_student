@@ -19,7 +19,7 @@ function mgI(fn,ms){var t=setInterval(fn,ms);mgTimers.push(t);return t}
 function mgStarsHtml(n){var s='';for(var i=0;i<3;i++)s+='<i class="'+(i<n?'on':'')+'">'+pxImg('star',44)+'</i>';return '<div class="mg-stars">'+s+'</div>'}
 function panelMini(ev,k){
 var g=MGD[k];
-return '<p class="tag ev">🎮 미니게임 도전!</p><h2 class="mg-h2">'+pxImg(MGI[k],36)+' '+g.name+'</h2>'+paras(g.how)+'<p class="sub" style="font-size:13px">잘하면 능력치 보너스를 받아요. (건너뛰어도 괜찮아요)</p><div class="row"><button class="btn ghost" onclick="mgSkip()">건너뛰기</button><button class="btn main" onclick="mgPlay(\''+k+'\')">시작! ▶</button></div>'}
+return '<p class="tag ev">미니게임 도전!</p><h2 class="mg-h2">'+pxImg(MGI[k],36)+' '+g.name+'</h2>'+paras(g.how)+'<p class="sub" style="font-size:13px">잘하면 능력치 보너스를 받아요. (건너뛰어도 괜찮아요)</p><div class="row"><button class="btn ghost" onclick="mgSkip()">건너뛰기</button><button class="btn main" onclick="mgPlay(\''+k+'\')">시작! ▶</button></div>'}
 function mgSkip(){sfx('tap');if(st.evt)st.f['mgs_'+st.evt.id]=-1;render()}
 function mgPlay(k){sfx('tap');mgCur={k:k,ev:st.evt?st.evt.id:'',brk:0};mgOpen(k)}
 function mgOpen(k){
