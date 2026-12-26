@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 ART = ROOT / "assets" / "art"
-SOURCES = ("char.js", "room.js", "data.js", "endings.js", "logic.js", "bank.js", "pixel.js", "mini.js", "townart.js", "icons.js", "town.js", "ui_head.js", "ui_tail.js")
+SOURCES = ("char.js", "room.js", "data.js", "endings.js", "logic.js", "bank.js", "pixel.js", "mini.js", "townart.js", "partyart.js", "icons.js", "town.js", "fest.js", "ui_head.js", "ui_tail.js")
 
 
 def build():

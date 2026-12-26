@@ -53,7 +53,7 @@ var STUDY_N=3,FREE_N=2;
 function newSem(){return {ok:0,tot:0,s0:null}}
 function startSem(st){
 derive(st);st.slS=0;st.slF=0;st.help={};st.cd=[];st.talk={};st.sem=newSem();st.sem.s0=Object.assign({},st.s);
-st.npcs=semEvents(st);st.tx=null;st.phase='act';st.resKind='';st.evt=null}
+st.fs=null;st.sp=typeof rollSp==='function'?rollSp():null;st.npcs=semEvents(st);st.tx=null;st.phase='act';st.resKind='';st.evt=null}
 function semEvents(st){
 if(!st.sched)st.sched=[];if(!st.sched[st.lv])st.sched[st.lv]=buildSched(st,st.lv);
 var from=[0,1,3,4][st.sm],n=[1,2,1,2][st.sm],out=[],used={};
@@ -105,7 +105,7 @@ slots=[0,1,2,3,4],rpos=shuffle(slots.slice()).slice(0,2),out=[],si=0;
 slots.forEach(function(p){out.push(rpos.indexOf(p)>=0?'R':pick3[si++])});
 out.push(LASTEV[lv]);return out}
 function begin(st){startSem(st)}
-function startGame(st,opt){var n=newState();for(var k in n)st[k]=n[k];['sub','wrong','sched','rw','strk','best','burns','mgl','rep'].forEach(function(k){delete st[k]});st.g=opt.g;st.gr=opt.gr||0;st.nm=opt.nm||'주인공';st.dream=opt.dream;st.goal=opt.goal;startSem(st)}
+function startGame(st,opt){var n=newState();for(var k in n)st[k]=n[k];['sub','wrong','sched','rw','strk','best','burns','mgl','rep','ph','spS'].forEach(function(k){delete st[k]});st.g=opt.g;st.gr=opt.gr||0;st.nm=opt.nm||'주인공';st.dream=opt.dream;st.goal=opt.goal;startSem(st)}
 var ACT={
 kor:{name:'국어 공부',k:'kor',quiz:1,t:['책을 소리 내어 읽으며 문장을 곱씹었어요.','글쓰기 연습장을 한 장 채웠어요.']},
 mat:{name:'수학 공부',k:'mat',quiz:1,t:['문제를 풀며 식을 차근차근 세웠어요.','틀린 문제를 다시 풀어 보았어요.']},
@@ -129,11 +129,12 @@ function markEv(st,ev){if(!ev.rep)st.done[ev.id]=1;st.lastEv=st.turn}
 function choose(st,idx){
 var ev=st.evt,c=ev.choices[idx];
 markEv(st,ev);
-if(c.q){var ch=applyD(st,c.d);if(c.f)for(var k in c.f)st.f[k]=c.f[k];
+if(c.q){var ch=applyD(st,c.d);if(typeof storyPhoto==='function')storyPhoto(ev,fmt(st,c.r));if(c.f)for(var k in c.f)st.f[k]=c.f[k];
 st.qctx={k:c.q.k,n:c.q.n||2,mult:c.q.m||1,ch:ch,title:ev.title,r:c.r,i:0};st.resKind='ev';startQuiz(st);return}
 var roll=null;if(c.roll){var p=rollP(st,c);roll={ok:Math.random()<p,p:p}}
 var bad=roll&&!roll.ok,dd=bad?c.fd:c.d,r=bad?c.fr:c.r;
 if(!bad&&c.f)for(var k2 in c.f)st.f[k2]=c.f[k2];
+if(typeof storyPhoto==='function'&&ev.id!=='burn')storyPhoto(ev,fmt(st,r));
 st.res={title:ev.title,r:r,ch:merge(applyD(st,dd)),roll:roll};st.resKind='ev';st.phase='result'}
 function rollP(st,c){var b=st.evt&&st.f['mgs_'+st.evt.id]>0?st.f['mgs_'+st.evt.id]*0.05:0;return clamp(c.roll.base+st.s[c.roll.k]/150+b,0.15,0.95)}
 function nextAfterResult(st){
@@ -154,6 +155,6 @@ st.fin={S:final,ok:ok,acc:acc,f:1,cond:cond,final:final,t:t,adm:adm,reason:reaso
 var key,mn=Math.min(s.sta,s.men,s.par,s.fri);
 if((st.burns||0)>=3||s.str>=85)key='burnout';
 else if(t>=4)key=st.g==='f'?'retake':'army';
-else if(adm){if(s.par<25||s.fri<25)key='lonely';else if(mn>=45)key='perfect';else key='dream'}
+else if(adm){if(s.par<25||s.fri<25)key='lonely';else if(mn>=52)key='perfect';else key='dream'}
 else key='second';
 st.endKey=key;st.phase='end'}

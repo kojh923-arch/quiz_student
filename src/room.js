@@ -340,6 +340,7 @@ drawWindow();drawItems();drawMini();drawScene();drawStudy();drawTool();
 var fx=$('fx');if((st.phase==='slice')||(st.phase==='lvup')||(st.phase==='end'&&endingOf(st.endKey).ok)){if(!fx.firstChild){var h='';for(var i=0;i<18;i++)h+='<i style="left:'+(i*5.5+2)+'%;animation-delay:'+((i*0.37)%3)+'s;animation-duration:'+(3+(i%4)*0.6)+'s">'+['🎉','✨','🌟','🎊'][i%4]+'</i>';fx.innerHTML=h}}else fx.innerHTML=''}
 function showToast(){
 var t=$('toast');if(!toastQ.length)return;
+if(W.fest||W.sheet||$('photo')||$('mg')){clearTimeout(showToast.tm);showToast.tm=setTimeout(showToast,900);return}
 var a=toastQ.splice(0,typeof toastQ[0]==='object'?1:2),x=a[0];
 t.innerHTML=typeof x==='object'?'<span class="tp">'+(x.i?artImg(x.i):ico(x.l?'lock':'album',44))+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span>'+(x.l?'':'<em>NEW</em>'):'<span><b>'+esc(a.join(' '))+'</b></span>';
 t.classList.remove('on');void t.offsetWidth;t.classList.add('on');

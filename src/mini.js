@@ -35,7 +35,7 @@ b.innerHTML='<div class="mg-cd">'+n+'</div><p class="mg-how">'+esc(MGD[mgCur.k].
 mgI(function(){n--;var c=b.querySelector('.mg-cd');if(n<=0){mgClear();go();return}if(c)c.textContent=n;sfx('tap')},900)}
 function mgQuit(){if(mgCur&&mgCur.done){mgEnd();return}mgClear();var o=document.getElementById('mg');if(o)o.remove();if(mgCur&&mgCur.ev&&st.evt)st.f['mgs_'+mgCur.ev]=-1;mgCur=null;render()}
 function mgFinish(stars,msg){
-mgClear();mgCur.done=1;
+mgClear();mgCur.done=1;mgCur.stars=stars;
 var k=mgCur.k,rw=MGD[k].rw,d={},ch,b=document.getElementById('mgb');
 if(stars>0)for(var key in rw)d[key]=rw[key][stars-1];else d={men:1}; /* rw = [별1, 별2, 별3] 보상 */
 ch=merge(applyD(st,d));
@@ -44,7 +44,7 @@ if(mgCur.brk)st.f[mgCur.brk]=1;
 if(stars>=3)st.f.mgStar3=(st.f.mgStar3||0)+1;
 sfx(stars>=2?'fan':(stars===1?'ok':'no'));
 b.innerHTML='<div class="mg-res">'+mgStarsHtml(stars)+'<h3>'+['아쉬워요','좋아요!','멋져요!','완벽해요!'][stars]+'</h3><p>'+esc(msg||'')+'</p><div class="chips">'+chips(ch)+'</div><button class="btn main" onclick="mgEnd()">계속하기 ▶</button></div>'}
-function mgEnd(){sfx('tap');mgClear();var o=document.getElementById('mg');if(o)o.remove();var pl=mgCur&&mgCur.place;mgCur=null;if(pl)doAct(st,pl);render()}
+function mgEnd(){sfx('tap');mgClear();var o=document.getElementById('mg');if(o)o.remove();var pl=mgCur&&mgCur.place,fe=mgCur&&mgCur.fest,ss=mgCur&&mgCur.stars;mgCur=null;if(fe){festDone(fe,ss);return}if(pl)doAct(st,pl);render()}
 function mgSc(t){var e=document.getElementById('mgs');if(e)e.textContent=t}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function mgShuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -78,12 +78,12 @@ var set={};set[ans]=1;while(Object.keys(set).length<3){var w=ans+rnd(-9,9);if(w>
 var o=mgShuf(Object.keys(set).map(Number));rs.push({q:q,opts:o.map(String),ans:o.indexOf(ans)})}
 mgQuick(box,rs,6,[2,4,6])},
 run:function(box){
-var taps=0,t=80,rv=0,goal=46,rate=rnd(34,42)/80,me=st.g==='f'?'girl':'boy',ri=st.g==='f'?'boy':'girl',fr=0;
-box.innerHTML='<div class="mg-track"><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgp" class="runner">'+pxImg(me+'A',40)+'</u></div><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgr" class="runner rv">'+pxImg(ri+'A',40)+'</u></div></div><div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><button class="btn main mg-big" id="mgtap">달려!</button>';
+var taps=0,t=80,rv=0,rate=rnd(34,42)/80,goal=mgCur&&mgCur.fest?Math.round(48-st.s.sta*.1):46,me=st.g==='f'?'girl':'boy',ri=st.g==='f'?'boy':'girl',fr=0,HS=heroSpec(),SS=npcSpec('sky'),RU=function(s,f){return '<img class="px" alt="" src="'+person(s,'r',f).toDataURL()+'">'},UH=[1,3].map(function(f){return person(HS,'r',f).toDataURL()}),US=[1,3].map(function(f){return person(SS,'r',f).toDataURL()});
+box.innerHTML='<div class="mg-track"><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgp" class="runner">'+RU(HS,0)+'</u></div><div class="lane"><span>'+pxImg('flag',30)+'</span><u id="mgr" class="runner rv">'+RU(SS,0)+'</u></div></div><div class="mg-bar"><u id="mgbar" style="width:100%"></u></div><button class="btn main mg-big" id="mgtap">달려!</button>';
 var btn=document.getElementById('mgtap');
 btn.onpointerdown=function(e){e.preventDefault();taps++;sfx('up');upd()};
 btn.onclick=function(e){e.preventDefault()};
-function upd(){fr++;var p=Math.min(1,taps/goal),r=Math.min(1,rv/goal),a=document.querySelector('#mgp img'),b=document.querySelector('#mgr img');if(a)a.src=pxURL(me+(taps%2?'B':'A'));if(b)b.src=pxURL(ri+(fr%2?'B':'A'));document.getElementById('mgp').style.left=(p*84)+'%';document.getElementById('mgr').style.left=(r*84)+'%';mgSc(taps+'회')}
+function upd(){fr++;var p=Math.min(1,taps/goal),r=Math.min(1,rv/goal),a=document.querySelector('#mgp img'),b=document.querySelector('#mgr img');if(a)a.src=UH[taps%2];if(b)b.src=US[fr%2];document.getElementById('mgp').style.left=(p*84)+'%';document.getElementById('mgr').style.left=(r*84)+'%';mgSc(taps+'회')}
 mgI(function(){t--;rv+=rate*(0.7+Math.random()*0.7);document.getElementById('mgbar').style.width=(t/80*100)+'%';upd();
 if(t<=0||taps>=goal){var win=taps>=rv,s=taps>=goal*1.0?3:(taps>=goal*0.8?2:(taps>=goal*0.5?1:0));if(win&&s<2)s=2;mgFinish(s,(win?'하늘이를 앞질렀어요! ':'하늘이가 한 발 앞섰어요. ')+'연타 '+taps+'회')}},100)},
 cap:function(box){
@@ -149,5 +149,5 @@ css+='.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
 '.mg-area{background:repeating-conic-gradient(#FFF0F7 0 25%,#EAF4FF 0 50%) 0 0/32px 32px}'+
 '.mg-stars i{display:inline-block}.mg-stars i.on{filter:none}.mg-stars i:not(.on){filter:grayscale(1) brightness(1.4) opacity(.35)}'+
 '.mgc{background:repeating-conic-gradient(#FF9EC0 0 25%,#FFC4D8 0 50%) 0 0/12px 12px}.mgc.up{background:#fff}.mgc b{background:#fff;color:#C2457A;padding:0 8px;border:3px solid #7B5E9C}.mgc span{line-height:0}'+
-'.runner{display:flex}.mg-cap i{display:flex;top:8px}.mgi{line-height:0}';
+'.lane{height:70px}.lane span{top:20px}.runner{display:flex;top:auto;bottom:2px}.runner.rv{filter:none}.runner img{width:37px;height:62px}.mg-cap i{display:flex;top:8px}.mgi{line-height:0}';
 var s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();

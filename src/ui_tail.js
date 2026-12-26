@@ -24,7 +24,7 @@ else if(k==='sad'){beep(392,0.3,'triangle');beep(330,0.3,'triangle',0.28);beep(2
 function toggleSnd(){sndOn=!sndOn;try{localStorage.setItem('grow_snd',sndOn?'1':'0')}catch(x){}$('bSnd').innerHTML=ico(sndOn?'snd':'mute',26);sfx('tap')}
 /* ---------- save ---------- */
 var SKEYS=['g','nm','dream','goal','yr','q','turn','s','f','done','qseen','qTot','qOk','lastEv','note','did',
-'sm','slS','slF','npcs','cd','talk','help','sem','rep','rw','strk','best','burns','tx','ty','mgl','gr','lv','qn','evAt','sched','sub','wrong','phase','resKind','res','qctx','quiz','qres'];
+'fs','sp','ph','spS','sm','slS','slF','npcs','cd','talk','help','sem','rep','rw','strk','best','burns','tx','ty','mgl','gr','lv','qn','evAt','sched','sub','wrong','phase','resKind','res','qctx','quiz','qres'];
 function saveGame(){
 try{
 if(st.phase==='title')return;
@@ -166,7 +166,7 @@ var sv=peekSave(),h;
 if(stStep===0){
 h='<div class="st-hero full">'+(ART.cover?artImg('cover','st-cover'):'')+'<div class="st-ttl"><h1>쑥쑥 성장 스토리</h1><b>대학 가는 길</b></div></div><div class="st-menu">';
 if(sv)h+='<button class="btn main resume" onclick="continueGame()"><b>이어하기</b><small>'+esc(sv.nm)+' · '+LVN[Math.min(sv.lv||0,2)]+' '+SEA[sv.sm||0]+' 학기</small></button>';
-h+='<button class="btn main" onclick="setStep(1)">'+(sv?'새로 시작하기':'시작하기')+'</button><div class="row"><button class="btn mini" onclick="openHelp()">'+ico('help',32)+'게임 방법</button><button class="btn mini" onclick="openCodex(true)">'+ico('album',32)+'엔딩 도감</button></div></div>';
+h+='<button class="btn main" onclick="setStep(1)">'+(sv?'새로 시작하기':'시작하기')+'</button><div class="row"><button class="btn mini" onclick="openHelp()">'+ico('help',32)+'게임 방법</button><button class="btn mini" onclick="openAlbum(0)">'+ico('album',32)+'추억 앨범</button></div></div>';
 return h}
 h='<div class="st-bar"><button class="bk" onclick="setStep('+(stStep-1)+')" aria-label="뒤로">◀</button><div class="st-dots" aria-label="'+stStep+' / 4 단계">'+[1,2,3,4].map(function(i){return '<u class="'+(i<=stStep?'on':'')+'"></u>'}).join('')+'</div></div><div class="st-body">';
 if(stStep===1)h+='<h2>누구를 키울까요?</h2><div class="row2 who2">'+[['m','남자 아이'],['f','여자 아이']].map(function(g){return '<button class="btn pick'+(sel.g===g[0]?' sel':'')+'" aria-pressed="'+(sel.g===g[0])+'" onclick="setG(\''+g[0]+'\')">'+artImg('student/'+g[0]+'0')+'<b>'+g[1]+'</b></button>'}).join('')+'</div><h2>이름은 뭐예요?</h2><input class="in big" id="nmin" maxlength="4" placeholder="이름을 입력하세요" autocomplete="off" value="'+esc(sel.nm||'')+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();setStep(2)}"><p class="st-warn" id="nmwarn" role="alert"></p>';
@@ -238,7 +238,7 @@ var wr=st.wrong||[];
 if(wr.length){h+='<h3 style="margin:12px 0 6px;font-size:16px">틀린 문제 복습 ('+wr.length+'개)</h3>';wr.forEach(function(w){h+='<div class="msg" style="text-align:left;line-height:1.5"><b>'+IC[w.k]+' '+esc(w.q)+'</b><br>내 답: '+esc(w.pick)+' → <b style="color:#1D9E75">정답: '+esc(w.corr)+'</b>'+(w.ex?'<br><small>'+esc(w.ex)+'</small>':'')+'</div>'})}
 else h+='<div class="msg">한 문제도 틀리지 않았어요! 완벽해요.</div>';
 saveEnding(st.endKey);
-h+='<div class="row"><button class="btn main" onclick="startOver()">다시 하기</button><button class="btn" style="text-align:center" onclick="openCodex(true)">엔딩 도감</button></div>';
+h+='<div class="row"><button class="btn main" onclick="startOver()">다시 하기</button><button class="btn" style="text-align:center" onclick="openAlbum(3)">추억 앨범</button></div>'+((st.ph||[]).length?'<button class="btn ghost" onclick="openReel()">추억 상영회 다시 보기</button>':'');
 return h}
 function getCodex(){try{return JSON.parse(localStorage.getItem('grow_endings')||'[]')}catch(x){return []}}
 function saveEnding(k){try{var a=getCodex();if(a.indexOf(k)<0){a.push(k);localStorage.setItem('grow_endings',JSON.stringify(a))}}catch(x){}}
@@ -263,15 +263,12 @@ $('start').inert=false;
 if(modalOpener&&modalOpener.isConnected)modalOpener.focus();
 modalOpener=null;
 }
-function openCodex(v){
-if(!v){closeModal();return}
-codexOpen=true;var got=getCodex(),n=got.filter(function(k){return ENDINGS.some(function(e){return e.k===k})}).length;
-showModal('<h2 id="modal-title" style="font-family:var(--f-d);font-weight:400;margin:0 0 8px">엔딩 도감 ('+n+'/'+ENDINGS.length+')</h2><ul class="codex">'+ENDINGS.map(function(e){var g=got.indexOf(e.k)>=0;return '<li class="'+(g?'got':'')+'">'+(g?artImg('ending/'+e.k,'codex-thumb'):'')+'<b>'+(g?esc(e.n):'? ? ?')+'</b><span>'+(g?esc(fmt({nm:'주인공',dream:'hum',goal:1,fin:null},e.p[0]).slice(0,40))+'…':'아직 만나지 못한 엔딩')+'</span></li>'}).join('')+'</ul><button class="btn" style="text-align:center" onclick="closeModal()">닫기</button>')}
 var hpg=0;
 function openHelp(i){
 hpg=i||0;var r=function(ic,t,s){return '<div class="hr">'+ic+'<span><b>'+t+'</b>'+s+'</span></div>'},hs=function(w,d){return '<img class="px" width="64" height="108" alt="" src="'+person(w,d||'d',0).toDataURL()+'">'};
 var P=[
-['마을을 걸어요','<div class="hp">'+hs(heroSpec2(),'d')+ico('talk',46,'bobb')+hs(npcSpec('fa'),'d')+'</div>'+r('<i class="mj"></i>','스틱을 밀거나, 가고 싶은 곳을 눌러요','')+r(ico('talk',38),'느낌표가 뜬 친구를 찾아가요','새로운 이야기가 시작돼요.')+r('<img class="px ico" width="38" height="38" alt="" src="'+candyA().toDataURL()+'">','별사탕 5개를 모아요','마음이 튼튼해져요.')],
+['마을을 걸어요','<div class="hp">'+hs(heroSpec2(),'d')+ico('talk',46,'bobb')+hs(npcSpec('fa'),'d')+'</div>'+r('<i class="mj"></i>','스틱을 밀거나, 가고 싶은 곳을 눌러요','')+r(ico('talk',38),'느낌표가 뜬 친구를 찾아가요','새로운 이야기가 시작돼요.')+r('<i class="qm">?</i>','물음표를 따라가면','마을에 깜짝 사건이 생겨요!')],
+['계절마다 큰 행사!','<div class="hp" style="padding:0;overflow:hidden"><img class="px" style="width:100%;display:block" alt="" src="'+drawPhoto({k:'water',lv:0,q:1,g:st.phase==='title'?sel.g:st.g,look:stageLook(),stars:3})+'"></div>'+r('<img class="px ico" width="42" height="39" alt="" src="'+boothA(0).toDataURL()+'">','행사장에 가 보세요','봄 보물찾기, 여름 물총, 가을 운동회, 겨울 눈싸움!')+r(ico('album',38),'추억 앨범에 사진이 모여요','못 본 사진은 다음 판에 도전!')],
 ['한 학기에 다섯 번!','<div class="hp slots"><u class="s">공부</u><u class="s">공부</u><u class="s">공부</u><u class="f">자유</u><u class="f">자유</u></div>'+r(ico('kor',38),'공부 3번','학교나 도서관에서 문제를 풀어요.')+r(ico('fri',38),'자유 2번','놀기, 운동, 쉬기, 학원 중에 골라요.')+r('<img class="px ico" width="38" height="44" style="object-fit:cover;object-position:50% 20%" alt="" src="'+person(npcSpec('sky'),'d',0).toDataURL()+'">','학기 끝에는 하늘이와 성적 대결!','')],
 ['능력이 도와줘요',r(ico('sta',38),'체력 40','공부해도 덜 지쳐요.')+r(ico('fri',38),'친구 45','틀린 답 하나를 지워 줘요.')+r(ico('men',38),'마음 60','틀려도 한 번 더 풀어요.')+r(ico('par',38),'부모 60','점수가 더 많이 올라요.')],
 ['스트레스를 조심해요','<div class="hp faces">'+['str0','str1','str2','str3'].map(function(f){return ico(f,52)}).join('')+'</div>'+r(ico('str2',38),'60이 넘으면','맞혀도 점수가 조금만 올라요.')+r(ico('str3',38),'90이 넘으면','쓰러져서 병원에 가요.')+r('<span class="hrt">'+artImg('item/storage_bed')+'</span>','집에서 푹 쉬면 금방 나아요','')]];
