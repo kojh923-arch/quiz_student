@@ -54,6 +54,7 @@ if(ev&&next.qn)next.evAt[next.lv*100+next.qn]=1;
 if(!o.phase){next.phase=ev?'event':'act';next.resKind=ev?'ev':''}
 if(next.phase==='event'&&!ev){next.phase='act';next.resKind=''}
 if(o.sm===undefined){next.sm=Math.min(3,Math.floor(next.qn/3));next.slS=0;next.slF=0;next.qn=next.sm*3;next.sched=null;next.evt=null;startSem(next)} /* 예전 저장도 이어서 */
+for(var sk in next.s)if(typeof next.s[sk]!=='number'||!isFinite(next.s[sk]))next.s[sk]=30; /* 망가진 저장 복구 */
 st=next;
 return true}
 /* ---------- helpers ---------- */

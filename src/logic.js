@@ -19,7 +19,7 @@ function josa(n,j){var b=hasBatchim(n);return {'은':b?'은':'는','이':b?'이'
 function fmt(st,s){
 return String(s).replace(/\{nm([은이을과아의])?\}/g,function(m,j){return st.nm+(j?josa(st.nm,j):'')}).replace(/\{dn\}/g,DREAM[st.dream].n).replace(/\{cd\}/g,st.g==='f'?'딸':'아들').replace(/\{gn\}/g,GOALN[st.goal]).replace(/\{un\}/g,st.fin?uniName(st):'')}
 function uniName(st){var f=st.fin;if(!f)return '';if(f.t>3)return '수도권 전문대 등에 합격';if(f.reason==='interview')return '교육대학 면접에는 아쉽게 닿지 못했지만 다른 계열의 '+TN[f.t]+'에 합격';return DREAM[st.dream].n+' '+TN[f.t]+'에 합격'}
-function applyD(st,d){var ch=[];for(var k in d){var v=d[k],b=st.s[k],a=clamp(b+v,0,100);st.s[k]=a;var r=Math.round((a-b)*10)/10;if(r!==0)ch.push({k:k,v:r})}return ch}
+function applyD(st,d){var ch=[];for(var k in d){var v=Number(d[k])||0,b=isFinite(st.s[k])&&st.s[k]!==null?st.s[k]:30,a=clamp(b+v,0,100);st.s[k]=a;var r=Math.round((a-b)*10)/10;if(r!==0)ch.push({k:k,v:r})}return ch}
 function merge(ch){var m={},o=[];ch.forEach(function(c){if(!(c.k in m)){m[c.k]=0;o.push(c.k)}m[c.k]+=c.v});return o.map(function(k){return {k:k,v:Math.round(m[k]*10)/10}}).filter(function(c){return c.v!==0})}
 function weakest(st){var b=SUBJ[0];SUBJ.forEach(function(k){if(st.s[k]<st.s[b]||(st.s[k]===st.s[b]&&Math.random()<0.5))b=k});return b}
 function startQuiz(st){

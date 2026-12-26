@@ -37,8 +37,7 @@ function mgQuit(){if(mgCur&&mgCur.done){mgEnd();return}mgClear();var o=document.
 function mgFinish(stars,msg){
 mgClear();mgCur.done=1;
 var k=mgCur.k,rw=MGD[k].rw,d={},ch,b=document.getElementById('mgb');
-for(var key in rw)if(rw[key][stars]||stars>0)d[key]=rw[key][stars];
-if(stars===0){d={men:1}}
+if(stars>0)for(var key in rw)d[key]=rw[key][stars-1];else d={men:1}; /* rw = [별1, 별2, 별3] 보상 */
 ch=merge(applyD(st,d));
 if(mgCur.ev)st.f['mgs_'+mgCur.ev]=stars;
 if(mgCur.brk)st.f[mgCur.brk]=1;
